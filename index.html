@@ -535,14 +535,14 @@ slotsRoot.addEventListener("click", e => {
 
 bookBtn.addEventListener("click", () => {
   if (!selectedSlot) return;
-  textEl.value = `Бронь: ${selectedSlot}`;
+  textEl.value = `Хочу забронировать: ${selectedSlot}`;
   textEl.style.height = "auto";
   textEl.style.height = Math.min(textEl.scrollHeight, 120) + "px";
   document.getElementById("chat").scrollIntoView({ behavior: "smooth" });
   setTimeout(() => textEl.focus(), 400);
 });
 
-/* ---------- Чат (приватный для каждого посетителя) ---------- */
+/* ---------- Чат: помощник (ИИ) и приватная переписка с админами ---------- */
 const API = "https://brilliant-flood.onrender.com";
 const log = document.getElementById("log");
 const chatEmpty = document.getElementById("chatEmpty");
@@ -582,6 +582,7 @@ function addMessage({ author, text, mine, pending = false }) {
   return el;
 }
 
+// Ответы администраторов из группы (только на сообщения этого посетителя)
 async function load() {
   try {
     const res = await fetch(`${API}/messages?sid=${encodeURIComponent(SID)}&after=${lastId}`);
@@ -597,27 +598,45 @@ async function load() {
   }
 }
 
+// Приветствие помощника при открытии чата
+function greet() {
+  addMessage({
+    author: "Помощник",
+    text: "Привет! Я помогу с правилами, ролями и бронью. Что вас интересует?",
+    mine: false
+  });
+}
+
+// Отправка сообщения помощнику
 form.addEventListener("submit", async e => {
   e.preventDefault();
   const text = textEl.value.trim();
   const name = nameEl.value.trim() || "Гость";
   if (!text) return;
 
-  const bubble = addMessage({ author: name, text, mine: true, pending: true });
+  addMessage({ author: name, text, mine: true });
   textEl.value = "";
   textEl.style.height = "auto";
 
+  const typing = addMessage({ author: "Помощник", text: "печатает…", mine: false, pending: true });
+  sendBtn.disabled = true;
+
   try {
-    const res = await fetch(`${API}/send`, {
+    const res = await fetch(`${API}/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ sid: SID, name, text })
     });
-    if (!res.ok) throw new Error("bad status");
-    bubble.classList.remove("is-pending");
+    const data = await res.json();
+    typing.remove();
+    if (!res.ok) throw new Error(data.error || "Ошибка, попробуйте позже");
+    addMessage({ author: "Помощник", text: data.reply, mine: false });
   } catch (err) {
-    bubble.classList.add("is-failed");
-    bubble.querySelector("small").textContent += " · не отправлено";
+    typing.remove();
+    addMessage({ author: "Помощник", text: err.message || "Не удалось получить ответ", mine: false });
+  } finally {
+    sendBtn.disabled = false;
+    textEl.focus();
   }
 });
 
@@ -661,6 +680,7 @@ document.querySelectorAll(".reveal").forEach(el => revealObserver.observe(el));
 /* ---------- Старт ---------- */
 renderRoles();
 renderSlots();
+greet();
 load();
 setInterval(load, 3000);
 requestAnimationFrame(() => setActive(dockLinks[0]));
