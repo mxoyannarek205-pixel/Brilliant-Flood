@@ -3,9 +3,9 @@ from flask import Flask, request, jsonify
 from flask_cors import CORS
 import requests
 
-BOT_TOKEN = os.environ["9287255960:AAHbBvFTKWPFyJPgUagJzQS31cU8_dZXPA4"]
-CHAT_ID = int(os.environ["-1005783721876"])
-API = f"https://api.telegram.org/bot9287255960:AAHbBvFTKWPFyJPgUagJzQS31cU8_dZXPA4"
+BOT_TOKEN = os.environ["BOT_TOKEN"]
+CHAT_ID = int(os.environ["CHAT_ID"])
+API = f"https://api.telegram.org/bot{BOT_TOKEN}"
 
 app = Flask(__name__)
 CORS(app, origins=["https://твой-сайт.example"])  # замени на адрес, где лежит сайт
