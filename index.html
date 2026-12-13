@@ -50,12 +50,7 @@
   @media (min-width: 720px) {
     .hero { grid-template-columns: 1.1fr 1fr; padding-top: 56px; }
   }
-  .hero__media {
-    border-radius: var(--radius-lg); overflow: hidden;
-    box-shadow: var(--shadow); background: var(--accent-soft);
-    aspect-ratio: 1 / 1;
-  }
-  .hero__media img { width: 100%; height: 100%; object-fit: cover; }
+  .hero__media img { width: 100%; height: auto; }
   .eyebrow {
     font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
     color: var(--accent-ink); font-weight: 700; margin: 0 0 10px;
@@ -76,7 +71,6 @@
     transition: border-color .2s, transform .2s;
   }
   .chip:hover { border-color: var(--accent); transform: translateY(-1px); }
-  .chip svg { width: 16px; height: 16px; color: var(--accent); }
 
   /* ---------- Секции ---------- */
   main { max-width: 960px; margin: 0 auto; padding: 16px 20px 0; }
@@ -133,7 +127,7 @@
   }
   .rest-list b { color: var(--accent-ink); }
 
-  /* Роли */
+  /* Легенда */
   .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 14px; color: var(--ink-2); margin-bottom: 14px; }
   .legend span { display: inline-flex; align-items: center; gap: 6px; }
   .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
@@ -141,6 +135,7 @@
   .dot--busy { background: var(--busy); }
   .dot--book { background: #f2a51a; }
 
+  /* Поиск */
   .search {
     width: 100%; padding: 11px 14px; border-radius: var(--radius-md);
     border: 1px solid #eadfe5; font: inherit; font-size: 15px; background: #fff;
@@ -148,6 +143,8 @@
   }
   .search:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
 
+  /* Роли */
+  .roles-title { font-family: var(--font-display); font-weight: 500; font-size: 17px; margin: 28px 0 0; }
   .roles { display: grid; grid-template-columns: 1fr; gap: 8px; }
   @media (min-width: 560px) { .roles { grid-template-columns: 1fr 1fr; } }
   @media (min-width: 880px) { .roles { grid-template-columns: 1fr 1fr 1fr; } }
@@ -160,6 +157,34 @@
   .role__status--free { color: var(--free); }
   .role__status--busy { color: var(--busy); }
   .role--hidden { display: none; }
+
+  /* Бронь: свободные роли */
+  .slots { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  @media (min-width: 560px) { .slots { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 880px) { .slots { grid-template-columns: 1fr 1fr 1fr; } }
+  .slot {
+    font: inherit; font-size: 14px; font-weight: 600; text-align: left;
+    padding: 11px 14px; border-radius: 12px; cursor: pointer;
+    background: #fff; color: var(--ink); border: 1.5px solid #e6f4ec;
+    transition: border-color .2s, background .2s, transform .15s;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .slot::before {
+    content: ""; width: 10px; height: 10px; border-radius: 50%;
+    background: var(--free); flex: none;
+  }
+  .slot:hover { transform: translateY(-1px); border-color: var(--free); }
+  .slot.is-selected { background: #eaf8f1; border-color: var(--free); }
+  .slots-empty { color: var(--ink-3); font-size: 14px; margin: 0; }
+  .book-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
+  .book-bar__picked { font-size: 14px; color: var(--ink-2); }
+  .book-btn {
+    font: inherit; font-weight: 700; font-size: 15px; padding: 12px 22px; border: 0;
+    border-radius: 999px; background: var(--accent); color: #fff; cursor: pointer;
+    transition: transform .2s, opacity .2s;
+  }
+  .book-btn:hover:not(:disabled) { transform: translateY(-1px); }
+  .book-btn:disabled { opacity: .4; cursor: default; }
 
   /* Анкеты */
   .forms { display: grid; gap: 16px; }
@@ -214,13 +239,6 @@
     border-radius: 12px; background: var(--accent); color: #fff; cursor: pointer;
   }
   .chat__form button:disabled { opacity: .5; cursor: default; }
-  .chat__status { font-size: 12px; color: var(--ink-3); padding: 0 14px 10px; background: #fff; }
-
-  /* Бронь */
-  .booking-empty {
-    border: 1.5px dashed var(--accent-line); border-radius: var(--radius-md);
-    padding: 28px; text-align: center; color: var(--ink-2);
-  }
 
   /* ---------- Нижняя панель ---------- */
   .dock {
@@ -278,13 +296,12 @@
 <main>
 
   <section id="booking" class="block reveal">
-    <div class="block__head"><h2>Бронь</h2></div>
-    <div class="legend">
-      <span>✅️ свободно</span>
-      <span>✖️ бронь</span>
-      <span>❌️ занято</span>
+    <div class="block__head"><h2>Бронь</h2><span class="muted" id="slotCount"></span></div>
+    <div class="slots" id="slotsRoot"></div>
+    <div class="book-bar">
+      <span class="book-bar__picked" id="picked">Выберите свободную роль</span>
+      <button class="book-btn" id="bookBtn" disabled>Бронировать</button>
     </div>
-    <p class="muted">Список слотов пока не заполнен. Пришли, что и как бронируется, и я добавлю статусы.</p>
   </section>
 
   <section id="rules" class="block reveal">
@@ -422,7 +439,7 @@
 </nav>
 
 <script>
-/* ---------- Данные ролей. Статусы: f — свободна, b — занята, k — бронь ---------- */
+/* ---------- Данные ролей. Статусы: f — свободна, b — занята ---------- */
 const ROLES = [
   { title: "Twisted Roles", groups: [
     { title: "Твистед Леталы", items: [["Тв. Денди","f"],["Тв. Дайл","f"]] },
@@ -448,6 +465,7 @@ function escapeHtml(s) {
   return s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 
+/* ---------- Роли ---------- */
 function renderRoles() {
   const root = document.getElementById("rolesRoot");
   let total = 0;
@@ -463,7 +481,7 @@ function renderRoles() {
       }).join("");
       return `<h3 data-group>${escapeHtml(g.title)}</h3><div class="roles" data-group-body>${cards}</div>`;
     }).join("");
-    return `<h2 style="font-family:var(--font-display);font-weight:500;font-size:17px;margin:28px 0 0">${escapeHtml(block.title)}</h2>${groups}`;
+    return `<h2 class="roles-title">${escapeHtml(block.title)}</h2>${groups}`;
   }).join("");
   root.innerHTML = html;
   document.getElementById("roleCount").textContent = total + " ролей";
@@ -481,15 +499,57 @@ document.getElementById("roleSearch").addEventListener("input", e => {
   });
 });
 
+/* ---------- Бронь: только свободные роли ---------- */
+const slotsRoot = document.getElementById("slotsRoot");
+const bookBtn = document.getElementById("bookBtn");
+const pickedEl = document.getElementById("picked");
+let selectedSlot = null;
+
+function renderSlots() {
+  const free = ROLES.flatMap(b => b.groups.flatMap(g => g.items))
+                    .filter(([, st]) => st === "f")
+                    .map(([name]) => name);
+  document.getElementById("slotCount").textContent = free.length + " свободно";
+
+  if (!free.length) {
+    slotsRoot.innerHTML = `<p class="slots-empty">Свободных ролей сейчас нет</p>`;
+    return;
+  }
+  slotsRoot.innerHTML = free.map(name =>
+    `<button type="button" class="slot" data-slot="${escapeHtml(name)}">${escapeHtml(name)}</button>`
+  ).join("");
+}
+
+slotsRoot.addEventListener("click", e => {
+  const btn = e.target.closest(".slot");
+  if (!btn) return;
+  document.querySelectorAll(".slot.is-selected").forEach(s => s.classList.remove("is-selected"));
+  btn.classList.add("is-selected");
+  selectedSlot = btn.dataset.slot;
+  pickedEl.textContent = "Выбрано: " + selectedSlot;
+  bookBtn.disabled = false;
+});
+
+bookBtn.addEventListener("click", () => {
+  if (!selectedSlot) return;
+  textEl.value = `Бронь: ${selectedSlot}`;
+  textEl.style.height = "auto";
+  textEl.style.height = Math.min(textEl.scrollHeight, 120) + "px";
+  document.getElementById("chat").scrollIntoView({ behavior: "smooth" });
+  setTimeout(() => textEl.focus(), 400);
+});
+
 /* ---------- Чат ---------- */
 const API = "https://brilliant-flood.onrender.com";
 const log = document.getElementById("log");
 const chatEmpty = document.getElementById("chatEmpty");
 const chatStatus = document.getElementById("chatStatus");
+const form = document.getElementById("chatForm");
+const textEl = document.getElementById("text");
+const nameEl = document.getElementById("name");
+const sendBtn = document.getElementById("sendBtn");
 let lastId = 0;
 let online = false;
-
-function scrollLog() { log.scrollTop = log.scrollHeight; }
 
 function addMessage({ author, text, mine }) {
   if (chatEmpty) chatEmpty.remove();
@@ -504,7 +564,7 @@ function addMessage({ author, text, mine }) {
   body.textContent = text;
   el.appendChild(body);
   log.appendChild(el);
-  scrollLog();
+  log.scrollTop = log.scrollHeight;
 }
 
 async function load() {
@@ -521,11 +581,6 @@ async function load() {
     chatStatus.textContent = "Нет связи с сервером";
   }
 }
-
-const form = document.getElementById("chatForm");
-const textEl = document.getElementById("text");
-const nameEl = document.getElementById("name");
-const sendBtn = document.getElementById("sendBtn");
 
 form.addEventListener("submit", async e => {
   e.preventDefault();
@@ -590,9 +645,10 @@ document.querySelectorAll(".reveal").forEach(el => revealObserver.observe(el));
 
 /* ---------- Старт ---------- */
 renderRoles();
+renderSlots();
 load();
 setInterval(load, 3000);
-requestAnimationFrame(() => setActive(dockLinks[1]));
+requestAnimationFrame(() => setActive(dockLinks[0]));
 </script>
 
 </body>
