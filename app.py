@@ -275,7 +275,8 @@ def admin_role(rid):
     err = require_admin()
     if err:
         return err
-    ref = db.collection(ROLES_COL).document(rid)
+   
+  ref = db.collection(ROLES_COL).document(rid)
     if request.method == "DELETE":
         ref.delete()
     else:
