@@ -168,4 +168,19 @@ def telegram_webhook():
     reply = msg.get("reply_to_message")
     if reply:
         with lock:
-            sid = route.get(reply
+            sid = route.get(reply.get("message_id"))
+            if sid:
+                push(sid, msg["from"].get("first_name", "Администрация"), msg["text"])
+    return "ok", 200
+
+@app.get("/setup")
+def setup_webhook():
+    r = requests.post(f"{API}/setWebhook", json={
+        "url": f"{PUBLIC_URL}/tg",
+        "secret_token": WEBHOOK_SECRET,
+        "allowed_updates": ["message"],
+    }, timeout=10)
+    return jsonify(r.json())
+
+if __name__ == "__main__":
+    app.run(port=int(os.environ.get("PORT", 5000)))
