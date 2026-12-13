@@ -8,9 +8,9 @@ CHAT_ID = int(os.environ["CHAT_ID"])
 API = f"https://api.telegram.org/bot{BOT_TOKEN}"
 
 app = Flask(__name__)
-CORS(app, origins=["https://mxoyannarek205-pixel.github.io"])  # замени на адрес, где лежит сайт
+CORS(app, origins=["https://mxoyannarek205-pixel.github.io"])
 
-messages = []  # последние сообщения из группы
+messages = []
 lock = threading.Lock()
 last_update = 0
 
@@ -34,14 +34,31 @@ def get_messages():
 
 def poll():
     global last_update
+    # Если был включён webhook, getUpdates не работает. Снимаем его на старте.
+    try:
+        r = requests.post(f"{API}/deleteWebhook", timeout=10).json()
+        print("poll: deleteWebhook", r, flush=True)
+    except Exception as e:
+        print("poll: deleteWebhook failed", e, flush=True)
+
+    print("poll: started", flush=True)
     while True:
         try:
             r = requests.get(f"{API}/getUpdates",
-                             params={"offset": last_update + 1, "timeout": 30},
+                             params={"offset": last_update + 1,
+                                     "timeout": 25,
+                                     "allowed_updates": '["message"]'},
                              timeout=40).json()
+            if not r.get("ok"):
+                print("poll error:", r.get("error_code"), r.get("description"), flush=True)
+                time.sleep(5)
+                continue
+
             for upd in r.get("result", []):
                 last_update = upd["update_id"]
                 msg = upd.get("message")
+                if msg:
+                    print("poll: got message from chat", msg["chat"]["id"], flush=True)
                 if (msg and msg["chat"]["id"] == CHAT_ID and "text" in msg
                         and not msg["from"].get("is_bot")):
                     with lock:
@@ -51,7 +68,8 @@ def poll():
                             "text": msg["text"],
                         })
                         del messages[:-200]
-        except Exception:
+        except Exception as e:
+            print("poll exception:", e, flush=True)
             time.sleep(5)
 
 threading.Thread(target=poll, daemon=True).start()
