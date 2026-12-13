@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Админка ролей</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --accent: #e0568f;
+    --accent-ink: #b8336f;
+    --accent-soft: #fdeef5;
+    --line: #f1e6ec;
+    --ink: #1f1a1d;
+    --ink-2: #5d5358;
+    --ink-3: #9a9097;
+    --free: #1f9d63;
+    --busy: #d98a1a;
+    --danger: #d9434a;
+    --ease: cubic-bezier(.2, .8, .2, 1);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Manrope', system-ui, sans-serif;
+    background: #fcfafb;
+    color: var(--ink);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 24px 16px 72px; }
+
+  header { margin-bottom: 20px; }
+  h1 { font-family: 'Unbounded', system-ui, sans-serif; font-weight: 500; font-size: 20px; margin: 0; }
+
+  .panel {
+    background: #fff; border: 1px solid var(--line); border-radius: 16px;
+    padding: 20px; box-shadow: 0 8px 24px rgba(224,86,143,.08); margin-bottom: 16px;
+  }
+  .field {
+    font: inherit; font-size: 15px; width: 100%; padding: 11px 14px;
+    border: 1px solid #eadfe5; border-radius: 12px; background: #fff; outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .field:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+  .grid { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; }
+  @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+  .row-end { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+
+  .btn {
+    font: inherit; font-weight: 700; font-size: 14px; padding: 10px 16px; border: 0;
+    border-radius: 999px; background: var(--accent); color: #fff; cursor: pointer;
+    transition: transform .2s var(--ease), opacity .2s;
+  }
+  .btn:hover:not(:disabled) { transform: translateY(-1px); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .btn--ghost { background: #fff; color: var(--ink); border: 1px solid #eadfe5; }
+  .btn--danger { background: var(--danger); }
+  .btn--sm { padding: 7px 12px; font-size: 13px; }
+
+  .msg { font-size: 14px; color: var(--ink-2); min-height: 20px; }
+
+  .block-title { font-family: 'Unbounded', system-ui, sans-serif; font-weight: 500; font-size: 16px; margin: 28px 0 4px; }
+  .group-title {
+    font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--ink-3); font-weight: 700; margin: 16px 0 8px;
+  }
+
+  /* Карточка роли: как в Card Status List */
+  .list { display: grid; gap: 8px; }
+  .card {
+    position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: #fbf7f9;
+    overflow: hidden; opacity: 0; transform: translateY(10px);
+    animation: rise .5s var(--ease) forwards;
+  }
+  .card.is-static { animation: none; opacity: 1; transform: none; }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  .card:hover { border-color: #eacfdd; }
+  .card::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(to left, transparent, transparent);
+  }
+  .card--free::after { background: linear-gradient(to left, rgba(31,157,99,.10), transparent 40%); }
+  .card--busy::after { background: linear-gradient(to left, rgba(217,138,26,.12), transparent 40%); }
+
+  .card__main { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .icon { width: 18px; height: 18px; flex: none; display: grid; place-items: center; }
+  .icon svg { width: 18px; height: 18px; display: block; }
+  .spin {
+    width: 16px; height: 16px; border-radius: 50%;
+    border: 2px dashed var(--ink-3); animation: spin 1s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .name {
+    font-weight: 600; font-size: 15px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .badge {
+    font-family: ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 700;
+    letter-spacing: .08em; white-space: nowrap;
+  }
+  .badge--free { color: var(--free); }
+  .badge--busy { color: var(--busy); }
+
+  .card__right { display: flex; align-items: center; gap: 10px; flex: none; }
+  .card__actions {
+    display: flex; align-items: center; gap: 6px;
+    opacity: 0; transform: translateX(8px);
+    transition: opacity .25s var(--ease), transform .25s var(--ease);
+  }
+  .card:hover .card__actions, .card:focus-within .card__actions { opacity: 1; transform: none; }
+  @media (hover: none) { .card__actions { opacity: 1; transform: none; } }
+
+  .empty { color: var(--ink-3); font-size: 14px; padding: 12px 0; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card { animation: none; opacity: 1; transform: none; }
+    .spin { animation-duration: 3s; }
+    .card__actions { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>Админка ролей</h1></header>
+
+  <div class="panel">
+    <input id="pw" class="field" type="password" placeholder="Пароль администратора" autocomplete="current-password">
+    <div class="row-end">
+      <button id="login" class="btn">Войти</button>
+      <span id="authMsg" class="msg"></span>
+    </div>
+  </div>
+
+  <div class="panel" id="addBox" hidden>
+    <div class="group-title" style="margin-top:0">Добавить роль</div>
+    <div class="grid">
+      <select id="nBlock" class="field">
+        <option value="Twisted Roles">Twisted Roles</option>
+        <option value="Roles">Roles</option>
+      </select>
+      <input id="nGroup" class="field" placeholder="Группа, например Леталы">
+      <input id="nName" class="field" placeholder="Название роли">
+      <select id="nStatus" class="field">
+        <option value="f">Свободна</option>
+        <option value="b">Занята</option>
+      </select>
+    </div>
+    <div class="row-end">
+      <button id="addBtn" class="btn">Добавить</button>
+      <span id="addMsg" class="msg"></span>
+    </div>
+  </div>
+
+  <div id="list"></div>
+</div>
+
+<script>
+const API = "https://brilliant-flood.onrender.com";
+let PW = "";
+let ROLES = [];
+let saving = new Set();
+let firstRender = true;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const ICON_FREE = '<svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="#1f9d63"/><path d="M5.2 9.3l2.4 2.4 5-5.2" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICON_BUSY = '<svg viewBox="0 0 18 18"><path d="M9 1.5L16.5 15H1.5L9 1.5Z" fill="#d98a1a"/><path d="M9 6.5v4" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="9" cy="12.6" r="1" fill="#fff"/></svg>';
+
+async function api(path, opts = {}) {
+  const res = await fetch(API + path, {
+    ...opts,
+    headers: { "Content-Type": "application/json", "X-Admin-Password": PW },
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || "Ошибка " + res.status);
+  return data;
+}
+
+async function loadRoles() {
+  ROLES = await api("/admin/roles");
+  render();
+}
+
+function render() {
+  const byBlock = {};
+  ROLES.forEach(r => {
+    if (!byBlock[r.block]) byBlock[r.block] = {};
+    if (!byBlock[r.block][r.group]) byBlock[r.block][r.group] = [];
+    byBlock[r.block][r.group].push(r);
+  });
+
+  let i = 0;
+  const html = Object.entries(byBlock).map(([block, groups]) => {
+    const groupsHtml = Object.entries(groups).map(([g, items]) => {
+      // Свободные выше занятых, как в Card Status List
+      const sorted = [...items].sort((a, b) => (a.status === "f" ? -1 : 1) - (b.status === "f" ? -1 : 1));
+      const cards = sorted.map(r => {
+        const free = r.status === "f";
+        const busySaving = saving.has(r.id);
+        const delay = i++ * 50;
+        const icon = busySaving ? '<span class="spin"></span>' : (free ? ICON_FREE : ICON_BUSY);
+        const badge = busySaving ? "СОХРАНЯЕМ" : (free ? "СВОБОДНА" : "ЗАНЯТА");
+        const badgeCls = free ? "badge--free" : "badge--busy";
+        return `
+          <div class="card ${free ? "card--free" : "card--busy"} ${firstRender ? "" : "is-static"}"
+               style="${firstRender ? `animation-delay:${delay}ms` : ""}">
+            <div class="card__main">
+              <span class="icon">${icon}</span>
+              <span class="name">${esc(r.name)}</span>
+            </div>
+            <div class="card__right">
+              <span class="badge ${badgeCls}">${badge}</span>
+              <div class="card__actions">
+                <button class="btn btn--ghost btn--sm" data-act="toggle" data-id="${r.id}" ${busySaving ? "disabled" : ""}>Сменить</button>
+                <button class="btn btn--danger btn--sm" data-act="del" data-id="${r.id}" ${busySaving ? "disabled" : ""}>Удалить</button>
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+      return `<div class="group-title">${esc(g)}</div><div class="list">${cards}</div>`;
+    }).join("");
+    return `<div class="block-title">${esc(block)}</div>${groupsHtml}`;
+  }).join("");
+
+  $("list").innerHTML = html || '<p class="empty">Ролей пока нет</p>';
+  firstRender = false;
+}
+
+$("login").addEventListener("click", async () => {
+  PW = $("pw").value;
+  $("authMsg").textContent = "Проверяем…";
+  try {
+    await loadRoles();
+    $("addBox").hidden = false;
+    $("authMsg").textContent = "Вход выполнен";
+  } catch (e) {
+    PW = "";
+    $("authMsg").textContent = e.message;
+  }
+});
+
+$("list").addEventListener("click", async e => {
+  const b = e.target.closest("button[data-act]");
+  if (!b) return;
+  const id = b.dataset.id;
+  try {
+    if (b.dataset.act === "toggle") {
+      const role = ROLES.find(r => r.id === id);
+      const next = role.status === "f" ? "b" : "f";
+      saving.add(id);
+      render();
+      await api(`/admin/roles/${id}`, { method: "POST", body: JSON.stringify({ status: next }) });
+    } else if (b.dataset.act === "del") {
+      if (!confirm("Удалить роль?")) return;
+      saving.add(id);
+      render();
+      await api(`/admin/roles/${id}`, { method: "DELETE" });
+    }
+  } catch (err) {
+    $("authMsg").textContent = err.message;
+  } finally {
+    saving.delete(id);
+    await loadRoles().catch(() => {});
+  }
+});
+
+$("addBtn").addEventListener("click", async () => {
+  const btn = $("addBtn");
+  btn.disabled = true;
+  $("addMsg").textContent = "";
+  try {
+    await api("/admin/roles", {
+      method: "POST",
+      body: JSON.stringify({
+        block: $("nBlock").value,
+        group: $("nGroup").value,
+        name: $("nName").value,
+        status: $("nStatus").value,
+      }),
+    });
+    $("nName").value = "";
+    $("addMsg").textContent = "Роль добавлена";
+    await loadRoles();
+  } catch (err) {
+    $("addMsg").textContent = err.message;
+  } finally {
+    btn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
