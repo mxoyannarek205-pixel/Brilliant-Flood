@@ -16,78 +16,62 @@
     --accent-line: #f5d3e4;
     --ink: #1f1a1d;
     --ink-2: #5d5358;
-    --ink-3: #9a9097;
-    --surface: #ffffff;
+    --ink-3: #8f858b;
     --free: #1f9d63;
     --busy: #d9434a;
-    --radius-lg: 20px;
-    --radius-md: 14px;
-    --shadow: 0 1px 2px rgba(31,26,29,.04), 0 8px 24px rgba(224,86,143,.08);
+    --book: #e0901a;
     --font-display: 'Unbounded', system-ui, sans-serif;
     --font-body: 'Manrope', system-ui, sans-serif;
   }
-
   *, *::before, *::after { box-sizing: border-box; }
-  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; background: #fbeaf3; }
   body {
     margin: 0;
     font-family: var(--font-body);
     color: var(--ink);
-    background: #fcfafb;
     line-height: 1.6;
     padding-bottom: calc(96px + env(safe-area-inset-bottom));
     -webkit-font-smoothing: antialiased;
+  }
+  #bg {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    z-index: -1; display: block; pointer-events: none;
   }
   img { display: block; max-width: 100%; }
   a { color: inherit; }
 
   /* ---------- Шапка ---------- */
   .hero {
-    max-width: 960px; margin: 0 auto;
-    padding: 32px 20px 8px;
+    max-width: 960px; margin: 0 auto; padding: 32px 20px 8px;
     display: grid; gap: 20px; align-items: center;
   }
-  @media (min-width: 720px) {
-    .hero { grid-template-columns: 1.1fr 1fr; padding-top: 56px; }
-  }
-  .hero__media img { width: 100%; height: auto; }
+  @media (min-width: 720px) { .hero { grid-template-columns: 1.1fr 1fr; padding-top: 56px; } }
+  .hero__media img { width: 100%; height: auto; border-radius: 20px; }
   .eyebrow {
     font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
     color: var(--accent-ink); font-weight: 700; margin: 0 0 10px;
   }
   .hero h1 {
     font-family: var(--font-display); font-weight: 700;
-    font-size: clamp(28px, 5vw, 42px); line-height: 1.1; margin: 0 0 14px;
-    letter-spacing: -.01em;
+    font-size: clamp(28px, 5vw, 42px); line-height: 1.1; margin: 0 0 14px; letter-spacing: -.01em;
   }
   .hero p { color: var(--ink-2); margin: 0 0 18px; max-width: 46ch; }
-
   .quick { display: flex; flex-wrap: wrap; gap: 8px; }
   .chip {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 8px 14px; border-radius: 999px;
+    display: inline-flex; padding: 8px 14px; border-radius: 999px;
     background: #fff; border: 1px solid var(--accent-line);
     font-size: 14px; font-weight: 600; text-decoration: none; color: var(--ink);
-    transition: border-color .2s, transform .2s;
   }
-  .chip:hover { border-color: var(--accent); transform: translateY(-1px); }
 
   /* ---------- Секции ---------- */
   main { max-width: 960px; margin: 0 auto; padding: 16px 20px 0; }
   .block {
-    background: var(--surface);
-    border: 1px solid #f1e6ec;
-    border-radius: var(--radius-lg);
-    padding: 28px 24px;
-    margin: 16px 0;
-    box-shadow: var(--shadow);
-    scroll-margin-top: 24px;
+    background: rgba(255, 255, 255, .92);
+    border: 1px solid #f3e3ec; border-radius: 20px;
+    padding: 28px 24px; margin: 16px 0; scroll-margin-top: 24px;
   }
   .block__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
-  .block h2 {
-    font-family: var(--font-display); font-weight: 500;
-    font-size: 20px; margin: 0; letter-spacing: -.01em;
-  }
+  .block h2 { font-family: var(--font-display); font-weight: 500; font-size: 20px; margin: 0; }
   .block h3 { font-size: 15px; font-weight: 700; margin: 22px 0 10px; color: var(--ink-2); }
   .muted { color: var(--ink-3); font-size: 14px; }
 
@@ -96,8 +80,7 @@
   @media (min-width: 720px) { .rules { grid-template-columns: 1fr 1fr; gap: 8px 16px; } }
   .rules li {
     counter-increment: r; position: relative;
-    padding: 12px 14px 12px 46px; border-radius: var(--radius-md);
-    background: #fbf7f9; font-size: 15px;
+    padding: 12px 14px 12px 46px; border-radius: 14px; background: #fbf7f9; font-size: 15px;
   }
   .rules li::before {
     content: counter(r); position: absolute; left: 12px; top: 12px;
@@ -105,45 +88,34 @@
     background: var(--accent-soft); color: var(--accent-ink);
     font-size: 12px; font-weight: 700; display: grid; place-items: center;
   }
-  .rules .penalty { display: block; color: var(--accent-ink); font-weight: 600; font-size: 14px; margin-top: 2px; }
+  .penalty { display: block; color: var(--accent-ink); font-weight: 600; font-size: 14px; margin-top: 2px; }
   .codeword {
-    margin-top: 14px; padding: 12px 14px; border-radius: var(--radius-md);
+    margin-top: 14px; padding: 12px 14px; border-radius: 14px;
     background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; font-size: 15px;
   }
 
   /* Рест и норма */
-  .stats { display: grid; gap: 12px; grid-template-columns: 1fr; }
+  .stats { display: grid; gap: 12px; }
   @media (min-width: 720px) { .stats { grid-template-columns: 1fr 1fr; } }
-  .stat {
-    padding: 18px; border-radius: var(--radius-md);
-    background: #fbf7f9; border: 1px solid #f3e8ee;
-  }
+  .stat { padding: 18px; border-radius: 14px; background: #fbf7f9; border: 1px solid #f3e8ee; }
   .stat strong { display: block; font-family: var(--font-display); font-size: 22px; color: var(--accent-ink); font-weight: 500; }
   .stat span { font-size: 14px; color: var(--ink-2); }
   .rest-list { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0; list-style: none; }
-  .rest-list li {
-    padding: 7px 12px; border-radius: 999px; font-size: 14px;
-    background: #fff; border: 1px solid var(--accent-line);
-  }
+  .rest-list li { padding: 7px 12px; border-radius: 999px; font-size: 14px; background: #fff; border: 1px solid var(--accent-line); }
   .rest-list b { color: var(--accent-ink); }
 
-  /* Легенда */
+  /* Роли */
   .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 14px; color: var(--ink-2); margin-bottom: 14px; }
   .legend span { display: inline-flex; align-items: center; gap: 6px; }
   .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
   .dot--free { background: var(--free); }
   .dot--busy { background: var(--busy); }
-  .dot--book { background: #f2a51a; }
-
-  /* Поиск */
+  .dot--book { background: var(--book); }
   .search {
-    width: 100%; padding: 11px 14px; border-radius: var(--radius-md);
-    border: 1px solid #eadfe5; font: inherit; font-size: 15px; background: #fff;
-    margin-bottom: 6px; outline: none; transition: border-color .2s, box-shadow .2s;
+    width: 100%; padding: 11px 14px; border-radius: 14px; border: 1px solid #eadfe5;
+    font: inherit; font-size: 15px; background: #fff; margin-bottom: 6px; outline: none;
   }
   .search:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
-
-  /* Роли */
   .roles-title { font-family: var(--font-display); font-weight: 500; font-size: 17px; margin: 28px 0 0; }
   .roles { display: grid; grid-template-columns: 1fr; gap: 8px; }
   @media (min-width: 560px) { .roles { grid-template-columns: 1fr 1fr; } }
@@ -156,6 +128,7 @@
   .role__status { font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
   .role__status--free { color: var(--free); }
   .role__status--busy { color: var(--busy); }
+  .role__status--book { color: var(--book); }
   .role--hidden { display: none; }
 
   /* Бронь: свободные роли */
@@ -166,13 +139,9 @@
     font: inherit; font-size: 14px; font-weight: 600; text-align: left;
     padding: 11px 14px; border-radius: 12px; cursor: pointer;
     background: #fff; color: var(--ink); border: 1.5px solid #e6f4ec;
-    transition: border-color .2s, background .2s, transform .15s;
-    display: flex; align-items: center; gap: 10px;
+    display: flex; align-items: center; gap: 10px; transition: border-color .2s, transform .15s;
   }
-  .slot::before {
-    content: ""; width: 10px; height: 10px; border-radius: 50%;
-    background: var(--free); flex: none;
-  }
+  .slot::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--free); flex: none; }
   .slot:hover { transform: translateY(-1px); border-color: var(--free); }
   .slot.is-selected { background: #eaf8f1; border-color: var(--free); }
   .slots-empty { color: var(--ink-3); font-size: 14px; margin: 0; }
@@ -181,57 +150,37 @@
   .book-btn {
     font: inherit; font-weight: 700; font-size: 15px; padding: 12px 22px; border: 0;
     border-radius: 999px; background: var(--accent); color: #fff; cursor: pointer;
-    transition: transform .2s, opacity .2s;
   }
-  .book-btn:hover:not(:disabled) { transform: translateY(-1px); }
   .book-btn:disabled { opacity: .4; cursor: default; }
 
-  /* Анкеты */
+  /* Анкеты, админ, ссылки */
   .forms { display: grid; gap: 16px; }
   @media (min-width: 720px) { .forms { grid-template-columns: 1fr 1fr; } }
   .forms ol { margin: 0; padding-left: 20px; font-size: 15px; display: grid; gap: 6px; }
-
-  /* Администрация */
   .staff { display: grid; gap: 8px; list-style: none; padding: 0; margin: 0; }
-  .staff li { padding: 12px 14px; border-radius: var(--radius-md); background: #fbf7f9; font-size: 15px; }
+  .staff li { padding: 12px 14px; border-radius: 14px; background: #fbf7f9; font-size: 15px; }
   .staff b { color: var(--accent-ink); }
-
-  /* Ссылки */
   .links { display: flex; flex-wrap: wrap; gap: 10px; }
   .btn {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 12px 18px; border-radius: 999px; background: var(--ink); color: #fff;
-    text-decoration: none; font-weight: 600; font-size: 15px;
-    transition: transform .2s, background .2s;
+    display: inline-flex; align-items: center; padding: 12px 18px; border-radius: 999px;
+    background: var(--ink); color: #fff; text-decoration: none; font-weight: 600; font-size: 15px;
   }
-  .btn:hover { transform: translateY(-1px); background: #000; }
   .btn--ghost { background: #fff; color: var(--ink); border: 1px solid #eadfe5; }
-  .btn--ghost:hover { background: var(--accent-soft); }
 
   /* ---------- Чат ---------- */
-  .chat {
-    display: flex; flex-direction: column; border: 1px solid #f1e6ec;
-    border-radius: var(--radius-lg); overflow: hidden; background: #fff;
-  }
-  .chat__modes {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
-    padding: 12px; border-bottom: 1px solid #f1e6ec; background: #fff;
-  }
+  .chat { display: flex; flex-direction: column; border: 1px solid #f1e6ec; border-radius: 20px; overflow: hidden; background: #fff; }
+  .chat__modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px; border-bottom: 1px solid #f1e6ec; }
   .mode {
     font: inherit; font-weight: 700; font-size: 15px; padding: 14px 12px;
-    border-radius: 14px; border: 1.5px solid #eadfe5; background: #fff;
-    color: var(--ink-2); cursor: pointer; transition: all .2s;
+    border-radius: 14px; border: 1.5px solid #eadfe5; background: #fff; color: var(--ink-2); cursor: pointer;
   }
-  .mode:hover { border-color: var(--accent); }
   .mode.is-active { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .chat__hint { font-size: 13px; color: var(--ink-3); padding: 8px 14px 0; background: #fff; }
-
+  .chat__hint { font-size: 13px; color: var(--ink-3); padding: 8px 14px 0; margin: 0; }
   .chat__log {
     height: 340px; overflow-y: auto; padding: 16px;
-    display: flex; flex-direction: column; gap: 10px;
-    background: linear-gradient(#fff, #fdf7fa);
+    display: flex; flex-direction: column; gap: 10px; background: #fffafc;
   }
-  .msg { max-width: 78%; padding: 9px 13px; border-radius: 16px; font-size: 15px; line-height: 1.4; word-wrap: break-word; transition: opacity .2s, background .2s; }
+  .msg { max-width: 78%; padding: 9px 13px; border-radius: 16px; font-size: 15px; line-height: 1.4; word-wrap: break-word; }
   .msg small { display: block; font-size: 12px; color: var(--ink-3); font-weight: 600; margin-bottom: 2px; }
   .msg--in { align-self: flex-start; background: #f4eef2; border-bottom-left-radius: 4px; }
   .msg--out { align-self: flex-end; background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
@@ -241,11 +190,7 @@
   .msg.is-failed { background: var(--busy); color: #fff; }
   .msg.is-failed small { color: rgba(255,255,255,.85); }
   .chat__empty { margin: auto; color: var(--ink-3); font-size: 14px; }
-
-  .chat__form {
-    display: grid; gap: 10px; padding: 12px;
-    border-top: 1px solid #f1e6ec; background: #fff;
-  }
+  .chat__form { display: grid; gap: 10px; padding: 12px; border-top: 1px solid #f1e6ec; }
   .chat__row { display: grid; grid-template-columns: 110px 1fr; gap: 8px; }
   @media (max-width: 520px) { .chat__row { grid-template-columns: 1fr; } }
   .chat__form input, .chat__form textarea {
@@ -256,9 +201,7 @@
   .chat__send {
     font: inherit; font-weight: 700; font-size: 17px; width: 100%; padding: 16px;
     border: 0; border-radius: 14px; background: var(--ink); color: #fff; cursor: pointer;
-    transition: background .2s, transform .15s;
   }
-  .chat__send:hover:not(:disabled) { background: #000; transform: translateY(-1px); }
   .chat__send:disabled { opacity: .5; cursor: default; }
 
   /* ---------- Нижняя панель ---------- */
@@ -266,8 +209,7 @@
     position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom));
     transform: translateX(-50%); z-index: 50;
     display: flex; gap: 4px; padding: 6px;
-    background: rgba(255,255,255,.82);
-    backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    background: rgba(255,255,255,.95);
     border: 1px solid #f1e0e9; border-radius: 22px;
     box-shadow: 0 12px 32px rgba(31,26,29,.12);
   }
@@ -283,7 +225,6 @@
   }
   .dock a.is-active { color: #fff; }
 
-  /* Появление секций */
   .reveal { opacity: 0; transform: translateY(12px); transition: opacity .6s ease, transform .6s ease; }
   .reveal.is-in { opacity: 1; transform: none; }
   @media (prefers-reduced-motion: reduce) {
@@ -291,11 +232,12 @@
     .reveal { opacity: 1; transform: none; transition: none; }
     .dock__pill { transition: none; }
   }
-
   footer { text-align: center; color: var(--ink-3); font-size: 13px; padding: 24px 0 8px; }
 </style>
 </head>
 <body>
+
+<canvas id="bg" aria-hidden="true"></canvas>
 
 <header class="hero">
   <div class="hero__media">
@@ -354,7 +296,6 @@
     <div class="block__head"><h2>Рест и норма</h2></div>
     <p>Рест — это «отпуск» на определённое время. В период чистки у человека, который взял рест, не спрашивают активность, и за него не выдают варны. Во флуде рест брать можно, но активные участники всё ещё нужны. Бывают случаи, когда рест берут на неопределённое время, для этого нужна причина.</p>
     <p>Чтобы взять рест, напишите администрации лично или в общий чат и укажите причину.</p>
-
     <h3>Текущие рест-роли</h3>
     <ul class="rest-list">
       <li>Тв Космо <b>до 10.12</b></li>
@@ -364,7 +305,6 @@
       <li>Диода <b>до 14.12</b></li>
       <li>Конни <b>до 20.12</b></li>
     </ul>
-
     <h3>Норма</h3>
     <div class="stats">
       <div class="stat"><strong>50</strong><span>сообщений в неделю</span></div>
@@ -375,8 +315,8 @@
   <section id="roles" class="block reveal">
     <div class="block__head"><h2>Роли</h2><span class="muted" id="roleCount"></span></div>
     <div class="legend">
-      <span><i class="dot dot--book"></i>Бронь</span>
       <span><i class="dot dot--free"></i>Свободна</span>
+      <span><i class="dot dot--book"></i>Бронь</span>
       <span><i class="dot dot--busy"></i>Занята</span>
     </div>
     <input class="search" id="roleSearch" type="search" placeholder="Поиск роли…" autocomplete="off">
@@ -469,13 +409,113 @@
 <script>
 const API = "https://brilliant-flood.onrender.com";
 
+/* ---------- Фон: лёгкий WebGL (стеклянные складки) ---------- */
+(function glassBackground() {
+  const canvas = document.getElementById("bg");
+  const gl = canvas.getContext("webgl", { antialias: false, alpha: false, powerPreference: "low-power" });
+  if (!gl) { canvas.remove(); return; }
+
+  const VS = "attribute vec2 a; void main(){ gl_Position = vec4(a, 0.0, 1.0); }";
+  const FS = `
+    precision mediump float;
+    uniform float t;
+    uniform vec2 r;
+    uniform vec3 c1;
+    uniform vec3 c2;
+    uniform vec3 c3;
+    void main() {
+      vec2 p = gl_FragCoord.xy / r - 0.5;
+      p.x *= r.x / r.y;
+      p *= 2.0;
+      vec3 col = c2;
+      for (int i = 0; i < 3; i++) {
+        float fi = float(i);
+        float crease = (fi - 1.0) * 0.55 + 0.26 * sin(p.x * (1.05 + 0.12 * fi) + fi * 1.9 + t * (0.25 + 0.05 * fi));
+        float s = p.y - crease;
+        float pane = smoothstep(-0.012, 0.012, s);
+        float back = max(s, 0.0);
+        vec3 light = c1 * pane * exp(-back * 1.7) * 0.5
+                   + c3 * (pane * exp(-back * 60.0) * 0.8 + exp(-abs(s) * 14.0) * 0.15);
+        col += light * (1.0 - col);
+      }
+      gl_FragColor = vec4(col, 1.0);
+    }`;
+
+  function shader(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    return s;
+  }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, shader(gl.VERTEX_SHADER, VS));
+  gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, FS));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+  const a = gl.getAttribLocation(prog, "a");
+  gl.enableVertexAttribArray(a);
+  gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+
+  const U = {
+    t: gl.getUniformLocation(prog, "t"),
+    r: gl.getUniformLocation(prog, "r"),
+  };
+  const hex = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
+  gl.uniform3fv(gl.getUniformLocation(prog, "c1"), hex("#e78bb8"));
+  gl.uniform3fv(gl.getUniformLocation(prog, "c2"), hex("#fbeaf3"));
+  gl.uniform3fv(gl.getUniformLocation(prog, "c3"), hex("#ffffff"));
+
+  const SCALE = 0.4; // меньше пикселей — легче; CSS растягивает картинку
+  function resize() {
+    const w = Math.max(1, Math.round(innerWidth * SCALE));
+    const h = Math.max(1, Math.round(innerHeight * SCALE));
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    gl.viewport(0, 0, w, h);
+    gl.uniform2f(U.r, w, h);
+  }
+
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const STEP = 1000 / 30; // 30 кадров в секунду
+  let raf = 0, last = 0, time = 0;
+
+  function draw(t) {
+    gl.uniform1f(U.t, t);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+  }
+
+  function frame(now) {
+    raf = requestAnimationFrame(frame);
+    if (now - last < STEP) return;
+    time += Math.min(now - last, 100) / 1000 * 0.5;
+    last = now;
+    resize();
+    draw(time);
+  }
+
+  if (reduce) {
+    resize(); draw(0.6);
+    addEventListener("resize", () => { resize(); draw(0.6); });
+  } else {
+    raf = requestAnimationFrame(frame);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
+      else if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+    });
+  }
+})();
+
 /* ---------- Роли: загружаются с сервера ---------- */
 // Формат: [{ title, groups: [{ title, items: [[name, status]] }] }]
-// status: "f" — свободна, "b" — занята
+// status: "f" — свободна, "k" — бронь, "b" — занята
 let ROLES = [];
 
 const STATUS = {
   f: { label: "Свободна", cls: "free" },
+  k: { label: "Бронь",    cls: "book" },
   b: { label: "Занята",   cls: "busy" },
 };
 
@@ -496,11 +536,10 @@ async function loadRoles() {
   }
 }
 
-/* ---------- Роли ---------- */
 function renderRoles() {
   const root = document.getElementById("rolesRoot");
   let total = 0;
-  const html = ROLES.map(block => {
+  root.innerHTML = ROLES.map(block => {
     const groups = block.groups.map(g => {
       total += g.items.length;
       const cards = g.items.map(([name, st]) => {
@@ -514,7 +553,6 @@ function renderRoles() {
     }).join("");
     return `<h2 class="roles-title">${escapeHtml(block.title)}</h2>${groups}`;
   }).join("");
-  root.innerHTML = html;
   document.getElementById("roleCount").textContent = total + " ролей";
   applySearch();
 }
@@ -530,7 +568,6 @@ function applySearch() {
     body.style.display = visible ? "" : "none";
   });
 }
-
 document.getElementById("roleSearch").addEventListener("input", applySearch);
 
 /* ---------- Бронь: только свободные роли ---------- */
@@ -544,9 +581,8 @@ function renderSlots() {
                     .filter(([, st]) => st === "f")
                     .map(([name]) => name);
   document.getElementById("slotCount").textContent = free.length + " свободно";
-
   if (!free.length) {
-    slotsRoot.innerHTML = `<p class="slots-empty">Свободных ролей сейчас нет</p>`;
+    slotsRoot.innerHTML = '<p class="slots-empty">Свободных ролей сейчас нет</p>';
     return;
   }
   slotsRoot.innerHTML = free.map(name =>
@@ -584,16 +620,14 @@ const nameEl = document.getElementById("name");
 const sendBtn = document.getElementById("sendBtn");
 const modeBtns = [...document.querySelectorAll(".mode")];
 const modeHint = document.getElementById("modeHint");
-
 let mode = "ai";
 
 function getSid() {
   let sid = null;
   try { sid = localStorage.getItem("bf_sid"); } catch (e) {}
   if (!sid) {
-    sid = crypto.randomUUID
-      ? crypto.randomUUID()
-      : Date.now().toString(36) + Math.random().toString(36).slice(2);
+    sid = crypto.randomUUID ? crypto.randomUUID()
+                            : Date.now().toString(36) + Math.random().toString(36).slice(2);
     try { localStorage.setItem("bf_sid", sid); } catch (e) {}
   }
   return sid;
@@ -636,7 +670,6 @@ function setMode(next) {
     addMessage({ system: true, text: "Вы в чате с администрацией. Ответ придёт сюда." });
   }
 }
-
 modeBtns.forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
 
 // Ответы администраторов из группы (только на сообщения этого посетителя)
@@ -655,13 +688,8 @@ async function load() {
   }
 }
 
-// Приветствие помощника при открытии чата
 function greet() {
-  addMessage({
-    author: "Помощник",
-    text: "Привет! Я помогу с правилами, ролями и бронью. Что вас интересует?",
-    mine: false
-  });
+  addMessage({ author: "Помощник", text: "Привет! Я помогу с правилами, ролями и бронью. Что вас интересует?", mine: false });
 }
 
 async function sendToAI(name, text) {
@@ -705,17 +733,12 @@ form.addEventListener("submit", async e => {
   if (!text) return;
 
   sendBtn.disabled = true;
-  if (mode === "ai") {
-    addMessage({ author: name, text, mine: true });
-  }
+  if (mode === "ai") addMessage({ author: name, text, mine: true });
   textEl.value = "";
   textEl.style.height = "auto";
 
-  if (mode === "ai") {
-    await sendToAI(name, text);
-  } else {
-    await sendToAdmin(name, text);
-  }
+  if (mode === "ai") await sendToAI(name, text);
+  else await sendToAdmin(name, text);
 
   sendBtn.disabled = false;
   textEl.focus();
@@ -732,7 +755,7 @@ textEl.addEventListener("input", () => {
   textEl.style.height = Math.min(textEl.scrollHeight, 120) + "px";
 });
 
-/* ---------- Нижняя панель: ползущий индикатор ---------- */
+/* ---------- Нижняя панель ---------- */
 const dock = document.getElementById("dock");
 const pill = document.getElementById("pill");
 const dockLinks = [...dock.querySelectorAll("a")];
@@ -743,7 +766,6 @@ function setActive(link) {
   pill.style.width = link.offsetWidth + "px";
   dockLinks.forEach(l => l.classList.toggle("is-active", l === link));
 }
-
 dockLinks.forEach(link => link.addEventListener("click", () => setActive(link)));
 
 const revealObserver = new IntersectionObserver(entries => {
@@ -755,7 +777,6 @@ const revealObserver = new IntersectionObserver(entries => {
     }
   });
 }, { rootMargin: "-35% 0px -45% 0px" });
-
 document.querySelectorAll(".reveal").forEach(el => revealObserver.observe(el));
 
 /* ---------- Старт ---------- */
