@@ -10,7 +10,7 @@ GEMINI_KEY = os.environ["GEMINI_API_KEY"]
 PUBLIC_URL = "https://brilliant-flood.onrender.com"
 API = f"https://api.telegram.org/bot{BOT_TOKEN}"
 GEMINI_URL = ("https://generativelanguage.googleapis.com/v1beta/models/"
-              "gemini-2.0-flash:generateContent")
+                            "gemini-2.5-flash:generateContent")
 
 SYSTEM_PROMPT = """Ты помощник сообщества Brilliant Flood. Отвечай коротко, дружелюбно, по-русски.
 Ты можешь объяснить правила и наказания, рест и норму (50 сообщений в неделю, 17:00 по КЗ / 16:00 по МСК, по субботам),
