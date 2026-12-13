@@ -8,7 +8,7 @@ CHAT_ID = int(os.environ["CHAT_ID"])
 API = f"https://api.telegram.org/bot{BOT_TOKEN}"
 
 app = Flask(__name__)
-CORS(app, origins=["https://твой-сайт.example"])  # замени на адрес, где лежит сайт
+CORS(app, origins=["https://mxoyannarek205-pixel.github.io"])  # замени на адрес, где лежит сайт
 
 messages = []  # последние сообщения из группы
 lock = threading.Lock()
