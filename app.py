@@ -22,7 +22,7 @@ SYSTEM_PROMPT = """Ты помощник сообщества Brilliant Flood. �
 Если юзернейм введён без @, попроси уточнить. Не выдумывай правила, которых нет."""
 
 app = Flask(__name__)
-CORS(app, origins=["https://mxoyannarek205-pixel.github.io"])
+CORS(app, origins=["https://mxoyannarek205-pixel.github.io", "https://surl.li/nbtjal"])
 
 lock = threading.Lock()
 counter = itertools.count(1)
