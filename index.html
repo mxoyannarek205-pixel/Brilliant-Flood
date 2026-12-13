@@ -208,11 +208,24 @@
   .btn--ghost { background: #fff; color: var(--ink); border: 1px solid #eadfe5; }
   .btn--ghost:hover { background: var(--accent-soft); }
 
-  /* Чат */
+  /* ---------- Чат ---------- */
   .chat {
     display: flex; flex-direction: column; border: 1px solid #f1e6ec;
     border-radius: var(--radius-lg); overflow: hidden; background: #fff;
   }
+  .chat__modes {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    padding: 12px; border-bottom: 1px solid #f1e6ec; background: #fff;
+  }
+  .mode {
+    font: inherit; font-weight: 700; font-size: 15px; padding: 14px 12px;
+    border-radius: 14px; border: 1.5px solid #eadfe5; background: #fff;
+    color: var(--ink-2); cursor: pointer; transition: all .2s;
+  }
+  .mode:hover { border-color: var(--accent); }
+  .mode.is-active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .chat__hint { font-size: 13px; color: var(--ink-3); padding: 8px 14px 0; background: #fff; }
+
   .chat__log {
     height: 340px; overflow-y: auto; padding: 16px;
     display: flex; flex-direction: column; gap: 10px;
@@ -223,25 +236,30 @@
   .msg--in { align-self: flex-start; background: #f4eef2; border-bottom-left-radius: 4px; }
   .msg--out { align-self: flex-end; background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
   .msg--out small { color: rgba(255,255,255,.8); }
+  .msg--sys { align-self: center; max-width: 92%; background: transparent; color: var(--ink-3); font-size: 13px; text-align: center; }
   .msg.is-pending { opacity: .6; }
   .msg.is-failed { background: var(--busy); color: #fff; }
   .msg.is-failed small { color: rgba(255,255,255,.85); }
   .chat__empty { margin: auto; color: var(--ink-3); font-size: 14px; }
+
   .chat__form {
-    display: grid; grid-template-columns: 110px 1fr auto; gap: 8px;
-    padding: 12px; border-top: 1px solid #f1e6ec; background: #fff;
+    display: grid; gap: 10px; padding: 12px;
+    border-top: 1px solid #f1e6ec; background: #fff;
   }
-  @media (max-width: 520px) { .chat__form { grid-template-columns: 1fr 1fr; } .chat__form textarea { grid-column: 1 / -1; } }
+  .chat__row { display: grid; grid-template-columns: 110px 1fr; gap: 8px; }
+  @media (max-width: 520px) { .chat__row { grid-template-columns: 1fr; } }
   .chat__form input, .chat__form textarea {
     font: inherit; font-size: 15px; padding: 10px 12px; border-radius: 12px;
-    border: 1px solid #eadfe5; outline: none; resize: none; min-width: 0;
+    border: 1px solid #eadfe5; outline: none; resize: none; min-width: 0; background: #fff;
   }
   .chat__form input:focus, .chat__form textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
-  .chat__form button {
-    font: inherit; font-weight: 700; font-size: 15px; padding: 0 20px; border: 0;
-    border-radius: 12px; background: var(--accent); color: #fff; cursor: pointer;
+  .chat__send {
+    font: inherit; font-weight: 700; font-size: 17px; width: 100%; padding: 16px;
+    border: 0; border-radius: 14px; background: var(--ink); color: #fff; cursor: pointer;
+    transition: background .2s, transform .15s;
   }
-  .chat__form button:disabled { opacity: .5; cursor: default; }
+  .chat__send:hover:not(:disabled) { background: #000; transform: translateY(-1px); }
+  .chat__send:disabled { opacity: .5; cursor: default; }
 
   /* ---------- Нижняя панель ---------- */
   .dock {
@@ -419,13 +437,20 @@
   <section id="chat" class="block reveal">
     <div class="block__head"><h2>Чат</h2><span class="muted" id="chatStatus">Подключение…</span></div>
     <div class="chat">
+      <div class="chat__modes">
+        <button type="button" class="mode is-active" data-mode="ai">Общаться с ИИ</button>
+        <button type="button" class="mode" data-mode="admin">Общаться с администратором</button>
+      </div>
+      <p class="chat__hint" id="modeHint">ИИ ответит сразу и поможет с правилами, ролями и бронью.</p>
       <div class="chat__log" id="log">
         <p class="chat__empty" id="chatEmpty">Сообщений пока нет</p>
       </div>
       <form class="chat__form" id="chatForm" autocomplete="off">
-        <input id="name" placeholder="Имя" maxlength="30">
-        <textarea id="text" rows="1" placeholder="Сообщение" maxlength="500"></textarea>
-        <button type="submit" id="sendBtn">Отправить</button>
+        <div class="chat__row">
+          <input id="name" placeholder="Имя" maxlength="30">
+          <textarea id="text" rows="2" placeholder="Напишите помощнику…" maxlength="500"></textarea>
+        </div>
+        <button type="submit" class="chat__send" id="sendBtn">Отправить</button>
       </form>
     </div>
   </section>
@@ -535,6 +560,7 @@ slotsRoot.addEventListener("click", e => {
 
 bookBtn.addEventListener("click", () => {
   if (!selectedSlot) return;
+  setMode("ai");
   textEl.value = `Хочу забронировать: ${selectedSlot}`;
   textEl.style.height = "auto";
   textEl.style.height = Math.min(textEl.scrollHeight, 120) + "px";
@@ -542,7 +568,7 @@ bookBtn.addEventListener("click", () => {
   setTimeout(() => textEl.focus(), 400);
 });
 
-/* ---------- Чат: помощник (ИИ) и приватная переписка с админами ---------- */
+/* ---------- Чат ---------- */
 const API = "https://brilliant-flood.onrender.com";
 const log = document.getElementById("log");
 const chatEmpty = document.getElementById("chatEmpty");
@@ -551,6 +577,10 @@ const form = document.getElementById("chatForm");
 const textEl = document.getElementById("text");
 const nameEl = document.getElementById("name");
 const sendBtn = document.getElementById("sendBtn");
+const modeBtns = [...document.querySelectorAll(".mode")];
+const modeHint = document.getElementById("modeHint");
+
+let mode = "ai";
 
 function getSid() {
   let sid = null;
@@ -567,20 +597,42 @@ const SID = getSid();
 let lastId = 0;
 let online = false;
 
-function addMessage({ author, text, mine, pending = false }) {
+function addMessage({ author, text, mine, pending = false, system = false }) {
   if (chatEmpty) chatEmpty.remove();
   const el = document.createElement("div");
-  el.className = "msg " + (mine ? "msg--out" : "msg--in") + (pending ? " is-pending" : "");
-  const who = document.createElement("small");
-  who.textContent = mine ? author + " (ты)" : author;
-  el.appendChild(who);
-  const body = document.createElement("div");
-  body.textContent = text;
-  el.appendChild(body);
+  if (system) {
+    el.className = "msg msg--sys";
+    el.textContent = text;
+  } else {
+    el.className = "msg " + (mine ? "msg--out" : "msg--in") + (pending ? " is-pending" : "");
+    const who = document.createElement("small");
+    who.textContent = mine ? author + " (ты)" : author;
+    el.appendChild(who);
+    const body = document.createElement("div");
+    body.textContent = text;
+    el.appendChild(body);
+  }
   log.appendChild(el);
   log.scrollTop = log.scrollHeight;
   return el;
 }
+
+function setMode(next) {
+  if (mode === next) return;
+  mode = next;
+  modeBtns.forEach(b => b.classList.toggle("is-active", b.dataset.mode === mode));
+  if (mode === "ai") {
+    textEl.placeholder = "Напишите помощнику…";
+    modeHint.textContent = "ИИ ответит сразу и поможет с правилами, ролями и бронью.";
+    addMessage({ system: true, text: "Вы в чате с ИИ." });
+  } else {
+    textEl.placeholder = "Напишите администрации…";
+    modeHint.textContent = "Сообщение уйдёт администраторам в группу. Они ответят вам здесь.";
+    addMessage({ system: true, text: "Вы в чате с администрацией. Ответ придёт сюда." });
+  }
+}
+
+modeBtns.forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
 
 // Ответы администраторов из группы (только на сообщения этого посетителя)
 async function load() {
@@ -607,20 +659,8 @@ function greet() {
   });
 }
 
-// Отправка сообщения помощнику
-form.addEventListener("submit", async e => {
-  e.preventDefault();
-  const text = textEl.value.trim();
-  const name = nameEl.value.trim() || "Гость";
-  if (!text) return;
-
-  addMessage({ author: name, text, mine: true });
-  textEl.value = "";
-  textEl.style.height = "auto";
-
+async function sendToAI(name, text) {
   const typing = addMessage({ author: "Помощник", text: "печатает…", mine: false, pending: true });
-  sendBtn.disabled = true;
-
   try {
     const res = await fetch(`${API}/chat`, {
       method: "POST",
@@ -634,10 +674,47 @@ form.addEventListener("submit", async e => {
   } catch (err) {
     typing.remove();
     addMessage({ author: "Помощник", text: err.message || "Не удалось получить ответ", mine: false });
-  } finally {
-    sendBtn.disabled = false;
-    textEl.focus();
   }
+}
+
+async function sendToAdmin(name, text) {
+  const bubble = addMessage({ author: name, text, mine: true, pending: true });
+  try {
+    const res = await fetch(`${API}/send`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sid: SID, name, text })
+    });
+    if (!res.ok) throw new Error("bad status");
+    bubble.classList.remove("is-pending");
+  } catch (err) {
+    bubble.classList.add("is-failed");
+    bubble.querySelector("small").textContent += " · не отправлено";
+  }
+}
+
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  const text = textEl.value.trim();
+  const name = nameEl.value.trim() || "Гость";
+  if (!text) return;
+
+  sendBtn.disabled = true;
+  addMessage({ author: name, text, mine: true, pending: mode === "ai" ? false : true });
+  textEl.value = "";
+  textEl.style.height = "auto";
+
+  if (mode === "ai") {
+    await sendToAI(name, text);
+  } else {
+    // Режим администратора: сообщение уходит в группу, ответ придёт сюда
+    const last = log.lastElementChild;
+    if (last) last.remove();
+    await sendToAdmin(name, text);
+  }
+
+  sendBtn.disabled = false;
+  textEl.focus();
 });
 
 textEl.addEventListener("keydown", e => {
