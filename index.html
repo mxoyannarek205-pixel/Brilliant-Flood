@@ -380,7 +380,7 @@
       <span><i class="dot dot--busy"></i>Занята</span>
     </div>
     <input class="search" id="roleSearch" type="search" placeholder="Поиск роли…" autocomplete="off">
-    <div id="rolesRoot"></div>
+    <div id="rolesRoot"><p class="muted">Загрузка ролей…</p></div>
   </section>
 
   <section id="forms" class="block reveal">
@@ -467,22 +467,12 @@
 </nav>
 
 <script>
-/* ---------- Данные ролей. Статусы: f — свободна, b — занята ---------- */
-const ROLES = [
-  { title: "Twisted Roles", groups: [
-    { title: "Твистед Леталы", items: [["Тв. Денди","f"],["Тв. Дайл","f"]] },
-    { title: "Твистед Мейны", items: [["Тв. Астро","f"],["Тв. Спраут","b"],["Тв. Шелли","f"],["Тв. Ви","f"],["Тв. Пеббл","b"],["Тв. Горди","b"],["Тв. Басси","f"],["Тв. Бобетта","f"]] },
-    { title: "Твистед Туны", items: [["Тв. Поппи","f"],["Тв. Бокстен","f"],["Тв. Шримпо","f"],["Тв. Финн","f"],["Тв. Тиган","f"],["Тв. Флаттер","f"],["Тв. Брайтни","f"],["Тв. Скрэпс","f"],["Тв. Губ","f"],["Тв. Луи","b"],["Тв. Блот","f"],["Тв. Ятта","f"],["Тв. Джиджи","f"],["Тв. Роджер","f"],["Тв. Тиша","f"],["Тв. Тоддлз","f"],["Тв. Космо","b"],["Тв. Бруша","f"],["Тв. Глистен","b"],["Тв. Раззл и Даззл","f"],["Тв. Конни","f"],["Тв. Сквирм (фан-перс)","f"],["Тв. Ваксвелл (фан-перс)","f"]] },
-    { title: "Ивентовые Твистед Туны", items: [["Тв. Коал","f"],["Тв. Джинджер","f"],["Тв. Руди","f"],["Тв. Эггсон","f"],["Тв. Флайт","f"],["Тв. Коко","f"],["Тв. Ребекка","f"],["Тв. Эклипс","f"],["Тв. Соулвестер","f"]] },
-  ]},
-  { title: "Roles", groups: [
-    { title: "Леталы", items: [["Денди","b"],["Дайл","b"],["Десса","b"],["Диода","f"]] },
-    { title: "Мейны", items: [["Астро","b"],["Спраут","b"],["Шелли","b"],["Ви","b"],["Пеббл","f"],["Горди","f"],["Басси","f"],["Бобетта","b"]] },
-    { title: "Туны", items: [["Поппи","b"],["Бокстен","f"],["Шримпо","b"],["Финн","f"],["Тиган","f"],["Флаттер","f"],["Брайтни","f"],["Скрэпс","b"],["Губ","f"],["Луи","b"],["Блот","f"],["Ятта","b"],["Джиджи","b"],["Роджер","f"],["Тиша","f"],["Тоддлз","b"],["Космо","f"],["Бруша","b"],["Глистен","b"],["Раззл и Даззл","f"],["Конни","b"],["Сквирм (фан-перс)","f"],["Ваксвелл (фан-перс)","f"]] },
-    { title: "Ивентовые Туны", items: [["Коал","f"],["Джинджер","f"],["Руди","f"],["Эггсон","b"],["Флайт","f"],["Коко","b"],["Ребекка","f"],["Эклипс","f"],["Соулвестер","f"],["Мать Горди (фан-перс)","f"],["Отец Горди (фан-перс)","f"]] },
-    { title: "Toonhandlers", items: [["Шэннон (Тунхэндлер Шелли)","f"],["Сэм (Тунхэндлер Спраута)","f"],["Вероника (Тунхэндлер Ви)","f"],["Дэван (Тунхэндлер Денди)","f"],["Остин (Тунхэндлер Астро)","b"],["Делайла","f"],["Артур","b"]] },
-  ]},
-];
+const API = "https://brilliant-flood.onrender.com";
+
+/* ---------- Роли: загружаются с сервера ---------- */
+// Формат: [{ title, groups: [{ title, items: [[name, status]] }] }]
+// status: "f" — свободна, "b" — занята
+let ROLES = [];
 
 const STATUS = {
   f: { label: "Свободна", cls: "free" },
@@ -490,7 +480,20 @@ const STATUS = {
 };
 
 function escapeHtml(s) {
-  return s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+async function loadRoles() {
+  try {
+    const res = await fetch(`${API}/roles`);
+    if (!res.ok) throw new Error("bad status");
+    ROLES = await res.json();
+    renderRoles();
+    renderSlots();
+  } catch (e) {
+    document.getElementById("rolesRoot").innerHTML = '<p class="muted">Не удалось загрузить роли. Обновите страницу.</p>';
+    slotsRoot.innerHTML = '<p class="slots-empty">Не удалось загрузить роли</p>';
+  }
 }
 
 /* ---------- Роли ---------- */
@@ -501,10 +504,10 @@ function renderRoles() {
     const groups = block.groups.map(g => {
       total += g.items.length;
       const cards = g.items.map(([name, st]) => {
-        const s = STATUS[st];
+        const s = STATUS[st] || STATUS.f;
         return `<div class="role" data-name="${escapeHtml(name.toLowerCase())}">
           <span>${escapeHtml(name)}</span>
-          <span class="role__status role__status--${s.cls}"><i class="dot dot--${s.cls === "free" ? "free" : "busy"}"></i>${s.label}</span>
+          <span class="role__status role__status--${s.cls}"><i class="dot dot--${s.cls}"></i>${s.label}</span>
         </div>`;
       }).join("");
       return `<h3 data-group>${escapeHtml(g.title)}</h3><div class="roles" data-group-body>${cards}</div>`;
@@ -513,10 +516,11 @@ function renderRoles() {
   }).join("");
   root.innerHTML = html;
   document.getElementById("roleCount").textContent = total + " ролей";
+  applySearch();
 }
 
-document.getElementById("roleSearch").addEventListener("input", e => {
-  const q = e.target.value.trim().toLowerCase();
+function applySearch() {
+  const q = document.getElementById("roleSearch").value.trim().toLowerCase();
   document.querySelectorAll("#rolesRoot .role").forEach(el => {
     el.classList.toggle("role--hidden", q && !el.dataset.name.includes(q));
   });
@@ -525,7 +529,9 @@ document.getElementById("roleSearch").addEventListener("input", e => {
     body.previousElementSibling.style.display = visible ? "" : "none";
     body.style.display = visible ? "" : "none";
   });
-});
+}
+
+document.getElementById("roleSearch").addEventListener("input", applySearch);
 
 /* ---------- Бронь: только свободные роли ---------- */
 const slotsRoot = document.getElementById("slotsRoot");
@@ -569,7 +575,6 @@ bookBtn.addEventListener("click", () => {
 });
 
 /* ---------- Чат ---------- */
-const API = "https://brilliant-flood.onrender.com";
 const log = document.getElementById("log");
 const chatEmpty = document.getElementById("chatEmpty");
 const chatStatus = document.getElementById("chatStatus");
@@ -700,16 +705,15 @@ form.addEventListener("submit", async e => {
   if (!text) return;
 
   sendBtn.disabled = true;
-  addMessage({ author: name, text, mine: true, pending: mode === "ai" ? false : true });
+  if (mode === "ai") {
+    addMessage({ author: name, text, mine: true });
+  }
   textEl.value = "";
   textEl.style.height = "auto";
 
   if (mode === "ai") {
     await sendToAI(name, text);
   } else {
-    // Режим администратора: сообщение уходит в группу, ответ придёт сюда
-    const last = log.lastElementChild;
-    if (last) last.remove();
     await sendToAdmin(name, text);
   }
 
@@ -755,8 +759,8 @@ const revealObserver = new IntersectionObserver(entries => {
 document.querySelectorAll(".reveal").forEach(el => revealObserver.observe(el));
 
 /* ---------- Старт ---------- */
-renderRoles();
-renderSlots();
+loadRoles();
+setInterval(loadRoles, 30000);
 greet();
 load();
 setInterval(load, 3000);
