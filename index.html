@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brilliant Flood</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #e85d9a;
+    --pink-light: #fde8f2;
+    --text: #333;
+    --muted: #888;
+    --free: #2e9e5b;
+    --busy: #d64545;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Montserrat', sans-serif;
+    background: #fff;
+    color: var(--text);
+    padding-bottom: 80px;
+    line-height: 1.6;
+  }
+  header { text-align: center; padding: 20px 16px 10px; }
+  header img { max-width: 320px; width: 100%; border-radius: 16px; }
+  section { max-width: 720px; margin: 0 auto; padding: 24px 16px; border-bottom: 1px solid var(--pink-light); }
+  h2 { color: var(--pink); font-size: 1.4rem; margin-bottom: 12px; }
+  h3 { font-size: 1.05rem; margin: 16px 0 6px; }
+  p, li { font-size: 0.95rem; margin-bottom: 6px; }
+  ol, ul { padding-left: 20px; }
+  .legend { font-size: 0.9rem; margin-bottom: 10px; color: var(--muted); }
+  .role { display: flex; justify-content: space-between; padding: 4px 0; font-size: 0.93rem; border-bottom: 1px dashed #f3d2e3; }
+  .free { color: var(--free); font-weight: 600; }
+  .busy { color: var(--busy); font-weight: 600; }
+  .btn-link { display: inline-block; margin: 6px 8px 0 0; padding: 10px 18px; background: var(--pink); color: #fff; border-radius: 20px; text-decoration: none; font-weight: 600; }
+  #log { height: 280px; overflow-y: auto; border: 1px solid var(--pink-light); border-radius: 12px; padding: 10px; margin-bottom: 10px; font-size: 0.93rem; }
+  #chat input { padding: 8px; border: 1px solid var(--pink-light); border-radius: 8px; margin-bottom: 6px; }
+  #chat button { padding: 8px 14px; background: var(--pink); color: #fff; border: 0; border-radius: 8px; }
+  nav.bottom {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    display: flex; background: #fff; border-top: 1px solid var(--pink-light);
+    box-shadow: 0 -4px 12px rgba(0,0,0,0.05);
+  }
+  nav.bottom a {
+    flex: 1; text-align: center; padding: 14px 0;
+    text-decoration: none; color: var(--pink); font-weight: 600; font-size: 0.95rem;
+  }
+  nav.bottom a:hover { background: var(--pink-light); }
+</style>
+</head>
+<body>
+
+<header>
+  <img src="welcome.jpg" alt="Brilliant Flood Welcome">
+</header>
+
+<section id="rules">
+  <h2>Правила</h2>
+  <ol>
+    <li>Ссоры во флуде. Наказание: мут 30 минут.</li>
+    <li>Рейд = бан.</li>
+    <li>Оскорбление религии и т. д. Наказание: бан.</li>
+    <li>Вызов (калл) без администрации или админа. Наказание: мут 40 минут.</li>
+    <li>Неуважение к администрации и оскорбление её. Наказание: мут 1 час.</li>
+    <li>Отправка 18+ гифок и всего, что связано с 18+. Наказание: сначала предупреждение, потом варн и мут на 1 час.</li>
+    <li>Можно выходить, но мы будем очень скучать. При выходе обязательно пишите роль, причину по желанию.</li>
+    <li>Оскорбление (если это НЕ рофл и НЕ рейджбейт). Наказание: варн и мут на 1 час.</li>
+    <li>Буллинг или осуждение (если это НЕ рофл и НЕ рейджбейт). Наказание: варн и мут на 1 час.</li>
+    <li>Больше 3–4 сообщений подряд. Наказание: сначала предупреждение, потом варн и мут на 30 минут.</li>
+    <li>В чате нельзя обсуждать политику, СВО и подобное. Наказание: варн и мут на 1 час.</li>
+    <li>Мат допускается, но не как сапожник. Наказание: мут на 1 час. Кодовое слово: зайцы чик зеркало шик</li>
+    <li>Запрещено рекламировать каналы, флуды и т. д. Наказание: варн, при повторении бан.</li>
+    <li>Запрещены гифки, фото и всё, что связано с насилием. Наказание: варн.</li>
+    <li>Нельзя брать рест за день до чистки.</li>
+    <li>Неактив 7 дней = бан.</li>
+    <li>Если вышли из флуда, вернуться можно только через 2 недели.</li>
+    <li>Докс = бан.</li>
+  </ol>
+</section>
+
+<section id="rest">
+  <h2>Рест</h2>
+  <p>Рест — это «отпуск» на определённое время. В период чистки у человека, который взял рест, не спрашивают активность, и за него не выдают варны. Во флуде рест брать можно, но активные участники всё ещё нужны. Бывают случаи, когда рест берут на неопределённое время, для этого нужна причина.</p>
+  <p>Чтобы взять рест, напишите администрации лично или в общий чат и укажите причину.</p>
+  <h3>Текущие рест-роли</h3>
+  <p>Тв Космо до 10.12, Поппи до 22.12, Джинджер до 10.12, Десси до 10.12, Диода до 14.12, Конни до 20.12.</p>
+  <h3>Норма</h3>
+  <p>50 сообщений в неделю. Время: 17:00 по КЗ, 16:00 по МСК, по субботам.</p>
+</section>
+
+<section id="roles">
+  <h2>Twisted Roles</h2>
+  <p class="legend">❇️ — бронь &nbsp;·&nbsp; ✅ — свободна &nbsp;·&nbsp; ❌ — занята</p>
+
+  <h3>Твистед Леталы</h3>
+  <div class="role"><span>Тв. Денди</span><span class="free">✅</span></div>
+  <div class="role"><span>Тв. Дайл</span><span class="free">✅</span></div>
+
+  <h3>Твистед Мейны</h3>
+  <div class="role"><span>Тв. Астро</span><span class="free">✅</span></div>
+  <div class="role"><span>Тв. Спраут</span><span class="busy">❌</span></div>
+  <div class="role"><span>Тв. Шелли</span><span class="free">✅</span></div>
+  <div class="role"><span>Тв. Ви</span><span class="free">✅</span></div>
+  <div class="role"><span>Тв. Пеббл</span><span class="busy">❌</span></div>
+  <div class="role"><span>Тв. Горди</span><span class="busy">❌</span></div>
+  <div class="role"><span>Тв. Басси</span><span class="free">✅</span></div>
+  <div class="role"><span>Тв. Бобетта</span><span class="free">✅</span></div>
+
+  <h3>Твистед Туны</h3>
+  <div class="role"><span>Тв. Поппи</span><span class="free">✅</span></div>
+  <div class="role"><span>Тв. Бокстен</span><span class="free">✅</span></div>
+  <div class="role"><span>Тв. Шримпо</span><span class="free">✅</span></div>
+  <div class="role"><span>Тв. Финн</span><span class="free">✅</span></div>
+  <div class="role"><span>Тв. Тиган</span><span class="free">✅</span></div>
+  <div class="role"><span>Тв. Флаттер</span><span class="free">✅</span></div>
+  <div class="role"><span>Тв. Брайтни</span><span class="free">✅</span></div>
+  <div class="role"><span>Тв. Скрэпс</span><span class="free">✅</span></div>
+  <div class="role"><span>Тв. Губ</span><span class="free">✅</span></div>
+  <div class="role"><span>Тв. Луи</span><span class="busy">❌</span></div>
+  <div class="role"><span>Тв. Блот</span><span class="free">✅</span></div>
+  <div class="role"><span>Тв. Ятта</span><span class="free">✅</span></div>
+  <div class="role"><span>Тв. Джиджи</span><span class="free">✅</span></div>
+  <div class="role"><span>Тв. Роджер</span><span class="free">✅</span></div>
+  <div class="role"><span>Тв. Тиша</span><span class="free">✅</span></div>
+  <div class="role"><span>Тв. Тоддлз</span><span class="free">✅</span></div>
+  <div class="role"><span>Тв. Космо</span><span class="busy">❌</span></div>
+  <div class="role"><span>Тв. Бруша</span><span class="free">✅</span></div>
+  <div class="role"><span>Тв. Глистен</span><span class="busy">❌</span></div>
+  <div class="role"><span>Тв. Раззл и Даззл</span><span class="free">✅</span></div>
+  <div class="role"><span>Тв. Конни</span><span class="free">✅</span></div>
+  <div class="role"><span>Тв. Сквирм (фан-перс)</span><span class="free">✅</span></div>
+  <div class="role"><span>Тв. Ваксвелл (фан-перс)</span><span class="free">✅</span></div>
+
+  <h3>Ивентовые Твистед Туны</h3>
+  <div class="role"><span>Тв. Коал</span><span class="free">✅</span></div>
+  <div class="role"><span>Тв. Джинджер</span><span class="free">✅</span></div>
+  <div class="role"><span>Тв. Руди</span><span class="free">✅</span></div>
+  <div class="role"><span>Тв. Эггсон</span><span class="free">✅</span></div>
+  <div class="role"><span>Тв. Флайт</span><span class="free">✅</span></div>
+  <div class="role"><span>Тв. Коко</span><span class="free">✅</span></div>
+  <div class="role"><span>Тв. Ребекка</span><span class="free">✅</span></div>
+  <div class="role"><span>Тв. Эклипс</span><span class="free">✅</span></div>
+  <div class="role"><span>Тв. Соулвестер</span><span class="free">✅</span></div>
+
+  <h2 style="margin-top:28px">Roles</h2>
+
+  <h3>Леталы</h3>
+  <div class="role"><span>Денди</span><span class="busy">❌</span></div>
+  <div class="role"><span>Дайл</span><span class="busy">❌</span></div>
+  <div class="role"><span>Десса</span><span class="busy">❌</span></div>
+  <div class="role"><span>Диода</span><span class="free">✅</span></div>
+
+  <h3>Мейны</h3>
+  <div class="role"><span>Астро</span><span class="busy">❌</span></div>
+  <div class="role"><span>Спраут</span><span class="busy">❌</span></div>
+  <div class="role"><span>Шелли</span><span class="busy">❌</span></div>
+  <div class="role"><span>Ви</span><span class="busy">❌</span></div>
+  <div class="role"><span>Пеббл</span><span class="free">✅</span></div>
+  <div class="role"><span>Горди</span><span class="free">✅</span></div>
+  <div class="role"><span>Басси</span><span class="free">✅</span></div>
+  <div class="role"><span>Бобетта</span><span class="busy">❌</span></div>
+
+  <h3>Туны</h3>
+  <div class="role"><span>Поппи</span><span class="busy">❌</span></div>
+  <div class="role"><span>Бокстен</span><span class="free">✅</span></div>
+  <div class="role"><span>Шримпо</span><span class="busy">❌</span></div>
+  <div class="role"><span>Финн</span><span class="free">✅</span></div>
+  <div class="role"><span>Тиган</span><span class="free">✅</span></div>
+  <div class="role"><span>Флаттер</span><span class="free">✅</span></div>
+  <div class="role"><span>Брайтни</span><span class="free">✅</span></div>
+  <div class="role"><span>Скрэпс</span><span class="busy">❌</span></div>
+  <div class="role"><span>Губ</span><span class="free">✅</span></div>
+  <div class="role"><span>Луи</span><span class="busy">❌</span></div>
+  <div class="role"><span>Блот</span><span class="free">✅</span></div>
+  <div class="role"><span>Ятта</span><span class="busy">❌</span></div>
+  <div class="role"><span>Джиджи</span><span class="busy">❌</span></div>
+  <div class="role"><span>Роджер</span><span class="free">✅</span></div>
+  <div class="role"><span>Тиша</span><span class="free">✅</span></div>
+  <div class="role"><span>Тоддлз</span><span class="busy">❌</span></div>
+  <div class="role"><span>Космо</span><span class="free">✅</span></div>
+  <div class="role"><span>Бруша</span><span class="busy">❌</span></div>
+  <div class="role"><span>Глистен</span><span class="busy">❌</span></div>
+  <div class="role"><span>Раззл и Даззл</span><span class="free">✅</span></div>
+  <div class="role"><span>Конни</span><span class="busy">❌</span></div>
+  <div class="role"><span>Сквирм (фан-перс)</span><span class="free">✅</span></div>
+  <div class="role"><span>Ваксвелл (фан-перс)</span><span class="free">✅</span></div>
+
+  <h3>Ивентовые Туны</h3>
+  <div class="role"><span>Коал</span><span class="free">✅</span></div>
+  <div class="role"><span>Джинджер</span><span class="free">✅</span></div>
+  <div class="role"><span>Руди</span><span class="free">✅</span></div>
+  <div class="role"><span>Эггсон</span><span class="busy">❌</span></div>
+  <div class="role"><span>Флайт</span><span class="free">✅</span></div>
+  <div class="role"><span>Коко</span><span class="busy">❌</span></div>
+  <div class="role"><span>Ребекка</span><span class="free">✅</span></div>
+  <div class="role"><span>Эклипс</span><span class="free">✅</span></div>
+  <div class="role"><span>Соулвестер</span><span class="free">✅</span></div>
+  <div class="role"><span>Мать Горди (фан-перс)</span><span class="free">✅</span></div>
+  <div class="role"><span>Отец Горди (фан-перс)</span><span class="free">✅</span></div>
+
+  <h3>Toonhandlers</h3>
+  <div class="role"><span>Шэннон (Тунхэндлер Шелли)</span><span class="free">✅</span></div>
+  <div class="role"><span>Сэм (Тунхэндлер Спраута)</span><span class="free">✅</span></div>
+  <div class="role"><span>Вероника (Тунхэндлер Ви)</span><span class="free">✅</span></div>
+  <div class="role"><span>Дэван (Тунхэндлер Денди)</span><span class="free">✅</span></div>
+  <div class="role"><span>Остин (Тунхэндлер Астро)</span><span class="busy">❌</span></div>
+  <div class="role"><span>Делайла</span><span class="free">✅</span></div>
+  <div class="role"><span>Артур</span><span class="busy">❌</span></div>
+</section>
+
+<section id="forms">
+  <h2>Анкеты</h2>
+  <h3>Анкета</h3>
+  <ol>
+    <li>Сколько вам лет?</li>
+    <li>Будете ли вы активны?</li>
+    <li>Ваша роль?</li>
+    <li>Вы серьёзно относитесь к правилам?</li>
+    <li>Если у вас пустой аккаунт, мы, к сожалению, не примем.</li>
+    <li>Готовы стать хорошим примером?</li>
+    <li>Ваше кодовое слово?</li>
+  </ol>
+  <h3>Анкета на админа</h3>
+  <ol>
+    <li>Активный ли вы участник?</li>
+    <li>Можете ли вы быть в сети почти каждый день?</li>
+    <li>Хорошо ли вы общаетесь?</li>
+    <li>Был ли у вас опыт в подобном?</li>
+    <li>Сколько вам лет?</li>
+    <li>Если вы новенький, вас не примут. Новичок — первые 4 дня.</li>
+    <li>Что вы будете делать, если будет рейд?</li>
+  </ol>
+</section>
+
+<section id="admin">
+  <h2>Администрация</h2>
+  <p><strong>Обязанности:</strong> следить за флудом, проводить чистки, искать новых, обновлять инфо.</p>
+  <ul>
+    <li><strong>Лидер:</strong> как админ, плюс заменяет владельца в его отсутствие.</li>
+    <li><strong>Ранний админ:</strong> заменяет владельца, следит за флудом, проводит чистки, ищет новых.</li>
+    <li><strong>Старший админ:</strong> заменяет владельца, ищет новых, проводит чистки, следит за флудом.</li>
+    <li><strong>Младший админ:</strong> следит за флудом, проводит чистки, ищет новых.</li>
+    <li><strong>Модератор:</strong> следит за флудом, проводит чистки.</li>
+    <li><strong>Монтажёр:</strong> мониторит 2–3 видео в неделю.</li>
+  </ul>
+</section>
+
+<section id="links">
+  <h2>Ссылки</h2>
+  <a class="btn-link" href="https://t.me/+-gEW3L7xGLwzMjMy" target="_blank">Канал по ранам</a>
+  <a class="btn-link" href="http://tiktok.com/@brilliant.flood" target="_blank">TikTok</a>
+</section>
+
+<section id="chat">
+  <h2>Чат</h2>
+  <div id="log"></div>
+  <input id="name" placeholder="Имя" style="width:30%">
+  <input id="text" placeholder="Сообщение" style="width:50%">
+  <button onclick="send()">OK</button>
+</section>
+
+<nav class="bottom">
+  <a href="#booking">Бронь</a>
+  <a href="#rules">Правила</a>
+  <a href="#chat">Чат</a>
+</nav>
+
+<script>
+const API = "https://brilliant-flood.onrender.com";
+let lastId = 0;
+
+function addLine(text) {
+  const log = document.getElementById("log");
+  const d = document.createElement("div");
+  d.textContent = text;
+  log.appendChild(d);
+  log.scrollTop = log.scrollHeight;
+}
+
+async function load() {
+  try {
+    const list = await (await fetch(`${API}/messages?after=${lastId}`)).json();
+    for (const m of list) {
+      lastId = Math.max(lastId, m.id);
+      addLine(`${m.author}: ${m.text}`);
+    }
+  } catch (e) {}
+}
+
+async function send() {
+  const text = document.getElementById("text").value.trim();
+  const name = document.getElementById("name").value.trim();
+  if (!text) return;
+  await fetch(`${API}/send`, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({name, text})
+  });
+  addLine(`${name || "Гость"} (ты): ${text}`);
+  document.getElementById("text").value = "";
+}
+
+setInterval(load, 3000);
+load();
+</script>
+
+</body>
+  </html>
