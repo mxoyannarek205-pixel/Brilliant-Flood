@@ -12,7 +12,7 @@ CORS(app, origins=["https://mxoyannarek205-pixel.github.io"])
 
 messages = []
 lock = threading.Lock()
-last_update = 0
+state = {"last_update": 0, "polls": 0, "last_error": None, "last_ok": None, "started": time.time()}
 
 @app.post("/send")
 def send():
@@ -21,10 +21,13 @@ def send():
     text = str(data.get("text", "")).strip()[:500]
     if not text:
         return jsonify(ok=False), 400
-    r = requests.post(f"{API}/sendMessage",
-                      json={"chat_id": CHAT_ID, "text": f"{name} (сайт):\n{text}"},
-                      timeout=10)
-    return jsonify(ok=r.ok)
+    try:
+        r = requests.post(f"{API}/sendMessage",
+                          json={"chat_id": CHAT_ID, "text": f"{name} (сайт):\n{text}"},
+                          timeout=10)
+        return jsonify(ok=r.ok)
+    except Exception as e:
+        return jsonify(ok=False, error=str(e)), 502
 
 @app.get("/messages")
 def get_messages():
@@ -32,33 +35,44 @@ def get_messages():
     with lock:
         return jsonify([m for m in messages if m["id"] > after])
 
+@app.get("/status")
+def status():
+    return jsonify({
+        "uptime_sec": int(time.time() - state["started"]),
+        "polls": state["polls"],
+        "last_update": state["last_update"],
+        "last_ok_ago_sec": int(time.time() - state["last_ok"]) if state["last_ok"] else None,
+        "last_error": state["last_error"],
+        "stored_messages": len(messages),
+    })
+
 def poll():
-    global last_update
-    # Если был включён webhook, getUpdates не работает. Снимаем его на старте.
     try:
         r = requests.post(f"{API}/deleteWebhook", timeout=10).json()
         print("poll: deleteWebhook", r, flush=True)
     except Exception as e:
         print("poll: deleteWebhook failed", e, flush=True)
 
-    print("poll: started", flush=True)
     while True:
         try:
+            state["polls"] += 1
             r = requests.get(f"{API}/getUpdates",
-                             params={"offset": last_update + 1,
+                             params={"offset": state["last_update"] + 1,
                                      "timeout": 25,
                                      "allowed_updates": '["message"]'},
                              timeout=40).json()
             if not r.get("ok"):
-                print("poll error:", r.get("error_code"), r.get("description"), flush=True)
-                time.sleep(5)
+                state["last_error"] = f"{r.get('error_code')} {r.get('description')}"
+                print("poll error:", state["last_error"], flush=True)
+                time.sleep(10 if r.get("error_code") == 409 else 5)
                 continue
 
+            state["last_ok"] = time.time()
+            state["last_error"] = None
+
             for upd in r.get("result", []):
-                last_update = upd["update_id"]
+                state["last_update"] = upd["update_id"]
                 msg = upd.get("message")
-                if msg:
-                    print("poll: got message from chat", msg["chat"]["id"], flush=True)
                 if (msg and msg["chat"]["id"] == CHAT_ID and "text" in msg
                         and not msg["from"].get("is_bot")):
                     with lock:
@@ -68,7 +82,9 @@ def poll():
                             "text": msg["text"],
                         })
                         del messages[:-200]
+                    print("poll: got message", msg["message_id"], flush=True)
         except Exception as e:
+            state["last_error"] = str(e)
             print("poll exception:", e, flush=True)
             time.sleep(5)
 
