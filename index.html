@@ -218,11 +218,14 @@
     display: flex; flex-direction: column; gap: 10px;
     background: linear-gradient(#fff, #fdf7fa);
   }
-  .msg { max-width: 78%; padding: 9px 13px; border-radius: 16px; font-size: 15px; line-height: 1.4; word-wrap: break-word; }
+  .msg { max-width: 78%; padding: 9px 13px; border-radius: 16px; font-size: 15px; line-height: 1.4; word-wrap: break-word; transition: opacity .2s, background .2s; }
   .msg small { display: block; font-size: 12px; color: var(--ink-3); font-weight: 600; margin-bottom: 2px; }
   .msg--in { align-self: flex-start; background: #f4eef2; border-bottom-left-radius: 4px; }
   .msg--out { align-self: flex-end; background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
   .msg--out small { color: rgba(255,255,255,.8); }
+  .msg.is-pending { opacity: .6; }
+  .msg.is-failed { background: var(--busy); color: #fff; }
+  .msg.is-failed small { color: rgba(255,255,255,.85); }
   .chat__empty { margin: auto; color: var(--ink-3); font-size: 14px; }
   .chat__form {
     display: grid; grid-template-columns: 110px 1fr auto; gap: 8px;
@@ -539,7 +542,7 @@ bookBtn.addEventListener("click", () => {
   setTimeout(() => textEl.focus(), 400);
 });
 
-/* ---------- Чат ---------- */
+/* ---------- Чат (приватный для каждого посетителя) ---------- */
 const API = "https://brilliant-flood.onrender.com";
 const log = document.getElementById("log");
 const chatEmpty = document.getElementById("chatEmpty");
@@ -548,28 +551,40 @@ const form = document.getElementById("chatForm");
 const textEl = document.getElementById("text");
 const nameEl = document.getElementById("name");
 const sendBtn = document.getElementById("sendBtn");
+
+function getSid() {
+  let sid = null;
+  try { sid = localStorage.getItem("bf_sid"); } catch (e) {}
+  if (!sid) {
+    sid = crypto.randomUUID
+      ? crypto.randomUUID()
+      : Date.now().toString(36) + Math.random().toString(36).slice(2);
+    try { localStorage.setItem("bf_sid", sid); } catch (e) {}
+  }
+  return sid;
+}
+const SID = getSid();
 let lastId = 0;
 let online = false;
 
-function addMessage({ author, text, mine }) {
+function addMessage({ author, text, mine, pending = false }) {
   if (chatEmpty) chatEmpty.remove();
   const el = document.createElement("div");
-  el.className = "msg " + (mine ? "msg--out" : "msg--in");
-  if (!mine) {
-    const who = document.createElement("small");
-    who.textContent = author;
-    el.appendChild(who);
-  }
+  el.className = "msg " + (mine ? "msg--out" : "msg--in") + (pending ? " is-pending" : "");
+  const who = document.createElement("small");
+  who.textContent = mine ? author + " (ты)" : author;
+  el.appendChild(who);
   const body = document.createElement("div");
   body.textContent = text;
   el.appendChild(body);
   log.appendChild(el);
   log.scrollTop = log.scrollHeight;
+  return el;
 }
 
 async function load() {
   try {
-    const res = await fetch(`${API}/messages?after=${lastId}`);
+    const res = await fetch(`${API}/messages?sid=${encodeURIComponent(SID)}&after=${lastId}`);
     const list = await res.json();
     for (const m of list) {
       lastId = Math.max(lastId, m.id);
@@ -587,25 +602,25 @@ form.addEventListener("submit", async e => {
   const text = textEl.value.trim();
   const name = nameEl.value.trim() || "Гость";
   if (!text) return;
-  sendBtn.disabled = true;
+
+  const bubble = addMessage({ author: name, text, mine: true, pending: true });
+  textEl.value = "";
+  textEl.style.height = "auto";
+
   try {
-    await fetch(`${API}/send`, {
+    const res = await fetch(`${API}/send`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, text })
+      body: JSON.stringify({ sid: SID, name, text })
     });
-    addMessage({ author: name, text, mine: true });
-    textEl.value = "";
-    textEl.style.height = "auto";
+    if (!res.ok) throw new Error("bad status");
+    bubble.classList.remove("is-pending");
   } catch (err) {
-    chatStatus.textContent = "Не удалось отправить";
-  } finally {
-    sendBtn.disabled = false;
-    textEl.focus();
+    bubble.classList.add("is-failed");
+    bubble.querySelector("small").textContent += " · не отправлено";
   }
 });
 
-// Enter — отправить, Shift+Enter — перенос строки
 textEl.addEventListener("keydown", e => {
   if (e.key === "Enter" && !e.shiftKey) {
     e.preventDefault();
