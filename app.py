@@ -24,131 +24,16 @@ SYSTEM_PROMPT = """Ты помощник сообщества Brilliant Flood. �
 [HANDOFF] имя | @юзернейм | роль
 Если юзернейм введён без @, попроси уточнить. Не выдумывай правила, которых нет."""
 
-# ---------- Firestore ----------
+# ---------- Firestore (роли) ----------
 cred = credentials.Certificate(json.loads(os.environ["FIREBASE_KEY"]))
 firebase_admin.initialize_app(cred)
 db = firestore.client()
 ROLES_COL = "roles"
+VALID_STATUS = ("f", "k", "b")  # f — свободна, k — бронь, b — занята
 
-SEED = """
-Twisted Roles|Твистед Леталы|Тв. Денди|f
-Twisted Roles|Твистед Леталы|Тв. Дайл|f
-Twisted Roles|Твистед Мейны|Тв. Астро|f
-Twisted Roles|Твистед Мейны|Тв. Спраут|b
-Twisted Roles|Твистед Мейны|Тв. Шелли|f
-Twisted Roles|Твистед Мейны|Тв. Ви|f
-Twisted Roles|Твистед Мейны|Тв. Пеббл|b
-Twisted Roles|Твистед Мейны|Тв. Горди|b
-Twisted Roles|Твистед Мейны|Тв. Басси|f
-Twisted Roles|Твистед Мейны|Тв. Бобетта|f
-Twisted Roles|Твистед Туны|Тв. Поппи|f
-Twisted Roles|Твистед Туны|Тв. Бокстен|f
-Twisted Roles|Твистед Туны|Тв. Шримпо|f
-Twisted Roles|Твистед Туны|Тв. Финн|f
-Twisted Roles|Твистед Туны|Тв. Тиган|f
-Twisted Roles|Твистед Туны|Тв. Флаттер|f
-Twisted Roles|Твистед Туны|Тв. Брайтни|f
-Twisted Roles|Твистед Туны|Тв. Скрэпс|f
-Twisted Roles|Твистед Туны|Тв. Губ|f
-Twisted Roles|Твистед Туны|Тв. Луи|b
-Twisted Roles|Твистед Туны|Тв. Блот|f
-Twisted Roles|Твистед Туны|Тв. Ятта|f
-Twisted Roles|Твистед Туны|Тв. Джиджи|f
-Twisted Roles|Твистед Туны|Тв. Роджер|f
-Twisted Roles|Твистед Туны|Тв. Тиша|f
-Twisted Roles|Твистед Туны|Тв. Тоддлз|f
-Twisted Roles|Твистед Туны|Тв. Космо|b
-Twisted Roles|Твистед Туны|Тв. Бруша|f
-Twisted Roles|Твистед Туны|Тв. Глистен|b
-Twisted Roles|Твистед Туны|Тв. Раззл и Даззл|f
-Twisted Roles|Твистед Туны|Тв. Конни|f
-Twisted Roles|Твистед Туны|Тв. Сквирм (фан-перс)|f
-Twisted Roles|Твистед Туны|Тв. Ваксвелл (фан-перс)|f
-Twisted Roles|Ивентовые Твистед Туны|Тв. Коал|f
-Twisted Roles|Ивентовые Твистед Туны|Тв. Джинджер|f
-Twisted Roles|Ивентовые Твистед Туны|Тв. Руди|f
-Twisted Roles|Ивентовые Твистед Туны|Тв. Эггсон|f
-Twisted Roles|Ивентовые Твистед Туны|Тв. Флайт|f
-Twisted Roles|Ивентовые Твистед Туны|Тв. Коко|f
-Twisted Roles|Ивентовые Твистед Туны|Тв. Ребекка|f
-Twisted Roles|Ивентовые Твистед Туны|Тв. Эклипс|f
-Twisted Roles|Ивентовые Твистед Туны|Тв. Соулвестер|f
-Roles|Леталы|Денди|b
-Roles|Леталы|Дайл|b
-Roles|Леталы|Десса|b
-Roles|Леталы|Диода|f
-Roles|Мейны|Астро|b
-Roles|Мейны|Спраут|b
-Roles|Мейны|Шелли|b
-Roles|Мейны|Ви|b
-Roles|Мейны|Пеббл|f
-Roles|Мейны|Горди|f
-Roles|Мейны|Басси|f
-Roles|Мейны|Бобетта|b
-Roles|Туны|Поппи|b
-Roles|Туны|Бокстен|f
-Roles|Туны|Шримпо|b
-Roles|Туны|Финн|f
-Roles|Туны|Тиган|f
-Roles|Туны|Флаттер|f
-Roles|Туны|Брайтни|f
-Roles|Туны|Скрэпс|b
-Roles|Туны|Губ|f
-Roles|Туны|Луи|b
-Roles|Туны|Блот|f
-Roles|Туны|Ятта|b
-Roles|Туны|Джиджи|b
-Roles|Туны|Роджер|f
-Roles|Туны|Тиша|f
-Roles|Туны|Тоддлз|b
-Roles|Туны|Космо|f
-Roles|Туны|Бруша|b
-Roles|Туны|Глистен|b
-Roles|Туны|Раззл и Даззл|f
-Roles|Туны|Конни|b
-Roles|Туны|Сквирм (фан-перс)|f
-Roles|Туны|Ваксвелл (фан-перс)|f
-Roles|Ивентовые Туны|Коал|f
-Roles|Ивентовые Туны|Джинджер|f
-Roles|Ивентовые Туны|Руди|f
-Roles|Ивентовые Туны|Эггсон|b
-Roles|Ивентовые Туны|Флайт|f
-Roles|Ивентовые Туны|Коко|b
-Roles|Ивентовые Туны|Ребекка|f
-Roles|Ивентовые Туны|Эклипс|f
-Roles|Ивентовые Туны|Соулвестер|f
-Roles|Ивентовые Туны|Мать Горди (фан-перс)|f
-Roles|Ивентовые Туны|Отец Горди (фан-перс)|f
-Roles|Toonhandlers|Шэннон (Тунхэндлер Шелли)|f
-Roles|Toonhandlers|Сэм (Тунхэндлер Спраута)|f
-Roles|Toonhandlers|Вероника (Тунхэндлер Ви)|f
-Roles|Toonhandlers|Дэван (Тунхэндлер Денди)|f
-Roles|Toonhandlers|Остин (Тунхэндлер Астро)|b
-Roles|Toonhandlers|Делайла|f
-Roles|Toonhandlers|Артур|b
-"""
-
-def seed_if_empty():
-    col = db.collection(ROLES_COL)
-    if next(col.limit(1).stream(), None) is not None:
-        return
-    batch = db.batch()
-    for order, line in enumerate(SEED.strip().splitlines()):
-        if not line.strip():
-            continue
-        block, group, name, st = [p.strip() for p in line.split("|")]
-        batch.set(col.document(), {"block": block, "group": group, "name": name,
-                                   "status": st, "order": order})
-    batch.commit()
-    print("roles: seeded", flush=True)
-
-try:
-    seed_if_empty()
-except Exception:
-    print("seed failed:\n" + traceback.format_exc(), flush=True)
-
+lock = threading.Lock()
 roles_cache = {"t": 0, "data": None}
-ROLES_TTL = 30  # секунд, чтобы не тратить лимит чтений Firestore
+ROLES_TTL = 30  # секунд кэша, чтобы не тратить лимит чтений Firestore
 
 def build_structure():
     docs = sorted(db.collection(ROLES_COL).stream(), key=lambda d: d.to_dict().get("order", 0))
@@ -171,7 +56,6 @@ def invalidate_roles():
         roles_cache["t"] = 0
 
 # ---------- Чат и боты ----------
-lock = threading.Lock()
 counter = itertools.count(1)
 route = {}
 inbox = {}
@@ -378,7 +262,7 @@ def admin_add():
     group = str(data.get("group", "")).strip()[:60]
     name = str(data.get("name", "")).strip()[:80]
     status = data.get("status", "f")
-    if not (block and group and name) or status not in ("f", "b"):
+    if not (block and group and name) or status not in VALID_STATUS:
         return jsonify(error="Заполните все поля"), 400
     ref = db.collection(ROLES_COL).document()
     ref.set({"block": block, "group": group, "name": name,
@@ -396,7 +280,7 @@ def admin_role(rid):
         ref.delete()
     else:
         status = (request.get_json(silent=True) or {}).get("status")
-        if status not in ("f", "b"):
+        if status not in VALID_STATUS:
             return jsonify(error="Неверный статус"), 400
         ref.update({"status": status})
     invalidate_roles()
