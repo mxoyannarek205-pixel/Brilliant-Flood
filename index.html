@@ -221,6 +221,7 @@
     color: var(--ink-2); transition: color .25s;
   }
   .dock a.is-active { color: var(--accent-ink); }
+  [data-glass] { --glass-rainbow: 0; --glass-glow: 0; --glass-bezel: 14; --glass-depth: 16; --glass-saturate: 1.3; will-change: transform; }
 
   .reveal { opacity: 0; transform: translateY(12px); transition: opacity .6s ease, transform .6s ease; }
   .reveal.is-in { opacity: 1; transform: none; }
@@ -268,6 +269,120 @@
     color: var(--accent-ink); font-weight: 700; font-size: 14px; box-shadow: 0 8px 24px rgba(31,26,29,.15);
   }
   @media (prefers-reduced-motion: reduce) { .ny-b { animation: none; } }
+
+  /* =====================================================================
+     Дизайн v2: лёгкие карточки, подсветка за курсором, аккуратные бейджи.
+     Анимируем только transform и opacity, чтобы не нагружать видеокарту.
+     ===================================================================== */
+  :root {
+    --ease: cubic-bezier(.2, .8, .2, 1);
+    --card: rgba(255,255,255,.72);
+    --card-line: rgba(224,86,143,.14);
+    --shadow-1: 0 1px 2px rgba(31,26,29,.04), 0 8px 24px rgba(184,51,111,.08);
+    --grad: linear-gradient(135deg, #e0568f 0%, #b8336f 55%, #7b3fe4 130%);
+  }
+  .hero__media { position: relative; }
+  .hero__media::before {
+    content: ""; position: absolute; inset: -14px; z-index: -1; border-radius: 34px;
+    background: conic-gradient(from 210deg, #ffd1e8, #e0568f, #c9b5ff, #ffd1e8); opacity: .55; filter: blur(22px);
+  }
+  .hero__media img { box-shadow: 0 24px 60px rgba(184,51,111,.28); border: 1px solid rgba(255,255,255,.8); }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px;
+    background: rgba(255,255,255,.75); border: 1px solid var(--card-line); letter-spacing: .12em;
+  }
+  .pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); position: relative; }
+  .pulse::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--accent); animation: ping 2s var(--ease) infinite; }
+  @keyframes ping { 0% { transform: scale(1); opacity: .7; } 80%, 100% { transform: scale(3); opacity: 0; } }
+  .hero h1 {
+    background: var(--grad); -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: transparent; padding-bottom: .08em;
+  }
+  .chip {
+    background: rgba(255,255,255,.8); border: 1px solid var(--card-line);
+    transition: transform .2s var(--ease), box-shadow .2s var(--ease), background-color .2s;
+  }
+  .chip:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(184,51,111,.16); background: #fff; }
+  .chip:active { transform: scale(.96); }
+  .kpis { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .kpi { padding: 10px 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--card-line); min-width: 104px; }
+  .kpi b { display: block; font-family: var(--font-display); font-weight: 500; font-size: 22px; color: var(--accent-ink); line-height: 1.2; }
+  .kpi span { font-size: 12px; color: var(--ink-2); }
+
+  /* Карточки секций + подсветка за курсором (обновляется скриптом) */
+  .block {
+    position: relative; background: var(--card); border: 1px solid var(--card-line);
+    border-radius: 24px; box-shadow: var(--shadow-1); isolation: isolate;
+  }
+  .block::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(224,86,143,.12), transparent 60%);
+    opacity: 0; transition: opacity .3s;
+  }
+  @media (hover: hover) { .block:hover::before { opacity: 1; } }
+  .block h2 { display: flex; align-items: center; gap: 10px; }
+  .block h2::before { content: ""; width: 6px; height: 22px; border-radius: 6px; background: var(--grad); }
+
+  /* Правила: номер, текст, наказание-бейдж */
+  .rules li {
+    background: rgba(255,255,255,.7); border: 1px solid var(--card-line);
+    display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+    transition: transform .2s var(--ease), box-shadow .2s var(--ease);
+  }
+  .rules li:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(184,51,111,.12); }
+  .rules li::before { background: var(--grad); color: #fff; border-radius: 9px; }
+  .penalty {
+    display: inline-flex; align-items: center; gap: 6px; margin-top: 0; padding: 3px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 700; background: var(--accent-soft); color: var(--accent-ink);
+  }
+  .penalty--ban { background: #fde8ea; color: #b3262e; }
+  .penalty--mute { background: #fff1dc; color: #a35f06; }
+  .codeword { border: 1px dashed var(--accent-line); background: rgba(253,238,245,.7); }
+  .codeword b { user-select: all; }
+
+  .stat, .role, .staff li { background: rgba(255,255,255,.7); border: 1px solid var(--card-line); }
+  .role { transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
+  .role:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(184,51,111,.1); }
+  .rest-list li { background: rgba(255,255,255,.8); }
+
+  /* Бронь: свободная роль, стекло нарисовано градиентом, без фильтров */
+  .slot {
+    background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(240,251,246,.85));
+    border: 1px solid #cfeede; box-shadow: inset 0 1px 0 #fff, 0 2px 6px rgba(31,157,99,.08);
+    transition: transform .2s var(--ease), box-shadow .2s var(--ease), border-color .2s;
+  }
+  .slot:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 #fff, 0 10px 20px rgba(31,157,99,.16); }
+  .slot:active { transform: scale(.97); }
+  .slot.is-selected { background: #e6f7ee; border-color: var(--free); box-shadow: 0 0 0 3px rgba(31,157,99,.18); }
+
+  /* Кнопки: нажатие и блик только через transform/opacity */
+  .book-btn, .chat__send, .btn, .mode {
+    position: relative; overflow: hidden; isolation: isolate;
+    transition: transform .2s var(--ease), box-shadow .2s var(--ease), opacity .2s;
+  }
+  .book-btn { background: var(--grad); box-shadow: 0 8px 20px rgba(184,51,111,.3); }
+  .chat__send { background: var(--grad); box-shadow: 0 8px 20px rgba(184,51,111,.25); }
+  .book-btn:hover:not(:disabled), .chat__send:hover:not(:disabled), .btn:hover, .mode:hover { transform: translateY(-2px); }
+  .book-btn:active:not(:disabled), .chat__send:active:not(:disabled), .btn:active, .mode:active { transform: scale(.96); }
+  .book-btn::after, .chat__send::after {
+    content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 60%; z-index: -1; pointer-events: none;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,.45), transparent);
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  .book-btn:hover:not(:disabled)::after, .chat__send:hover:not(:disabled)::after { transform: translateX(260%) skewX(-18deg); transition: transform .8s var(--ease); }
+  .mode.is-active { background: var(--grad); border-color: transparent; box-shadow: 0 8px 18px rgba(184,51,111,.25); }
+
+  .chat { background: rgba(255,255,255,.85); border-color: var(--card-line); }
+  .msg--out { background: var(--grad); }
+  .dock { box-shadow: 0 12px 32px rgba(31,26,29,.12), inset 0 1px 0 rgba(255,255,255,.6); }
+
+  /* Лёгкий режим: слабые устройства и «уменьшить анимацию» */
+  html.lite .hero__media::before { display: none; }
+  html.lite .book-btn::after, html.lite .chat__send::after, html.lite .block::before { display: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .pulse::after { animation: none; }
+    .chip, .rules li, .role, .slot, .book-btn, .chat__send, .btn, .mode { transition: none; }
+  }
 </style>
 </head>
 <body>
@@ -279,14 +394,19 @@
     <img src="bf3bbbd6f0369780c6e190832715fe9c.jpg" alt="Brilliant Flood" width="640" height="640">
   </div>
   <div>
-    <p class="eyebrow">Сообщество</p>
+    <p class="eyebrow"><i class="pulse"></i>Сообщество</p>
     <h1>Brilliant Flood</h1>
     <p>Правила, роли, рест и чат — всё в одном месте. Здесь хранятся актуальные статусы ролей и условия участия.</p>
     <div class="quick">
-      <a class="chip" data-glass="button" href="#rules">Правила</a>
-      <a class="chip" data-glass="button" href="#roles">Роли</a>
-      <a class="chip" data-glass="button" href="#chat">Чат</a>
-      <a class="chip" data-glass="button" href="#links">Ссылки</a>
+      <a class="chip" href="#rules">Правила</a>
+      <a class="chip" href="#roles">Роли</a>
+      <a class="chip" href="#chat">Чат</a>
+      <a class="chip" href="#links">Ссылки</a>
+    </div>
+    <div class="kpis" aria-live="polite">
+      <div class="kpi"><b id="kpiFree">–</b><span>свободных ролей</span></div>
+      <div class="kpi"><b id="kpiRules">–</b><span>правил</span></div>
+      <div class="kpi"><b>50</b><span>сообщений в неделю</span></div>
     </div>
   </div>
 </header>
@@ -298,13 +418,13 @@
     <div class="slots" id="slotsRoot"></div>
     <div class="book-bar">
       <span class="book-bar__picked" id="picked">Выберите свободную роль</span>
-      <button class="book-btn" id="bookBtn" disabled data-glass="button">Бронировать</button>
+      <button class="book-btn" id="bookBtn" disabled data-glass="button" style="--glass-blur:1;--glass-bezel:12;--glass-depth:14">Бронировать</button>
     </div>
   </section>
 
   <section id="rules" class="block reveal">
-    <div class="block__head"><h2>Правила</h2><span class="muted">18 пунктов</span></div>
-    <ol class="rules">
+    <div class="block__head"><h2>Правила</h2><span class="muted" id="ruleCount">18 пунктов</span></div>
+    <ol class="rules" id="rulesRoot">
       <li>Ссоры во флуде<span class="penalty">Мут 30 минут</span></li>
       <li>Рейд<span class="penalty">Бан</span></li>
       <li>Оскорбление религии и т. д.<span class="penalty">Бан</span></li>
@@ -324,7 +444,7 @@
       <li>Если вышли из флуда, вернуться можно только через 2 недели</li>
       <li>Докс<span class="penalty">Бан</span></li>
     </ol>
-    <div class="codeword">Кодовое слово: зайцы чик зеркало шик</div>
+    <div class="codeword">Кодовое слово: <b id="codeword">зайцы чик зеркало шик</b></div>
   </section>
 
   <section id="rest" class="block reveal">
@@ -550,6 +670,54 @@ const API = "https://brilliant-flood.onrender.com";
   }
 })();
 
+
+/* ---------- Правила: приходят с сервера (редактируются в админке) ---------- */
+function penaltyClass(p) {
+  const s = p.trim().toLowerCase();
+  if (s.startsWith("бан")) return " penalty--ban";
+  if (s.startsWith("мут")) return " penalty--mute";
+  return "";
+}
+function renderRules(data) {
+  const items = (data && data.items) || [];
+  if (!items.length) return;                       // оставляем статичный запасной вариант из HTML
+  document.getElementById("rulesRoot").innerHTML = items.map(r =>
+    `<li>${escapeHtml(r.text)}${r.penalty ? `<span class="penalty${penaltyClass(r.penalty)}">${escapeHtml(r.penalty)}</span>` : ""}</li>`
+  ).join("");
+  const n = items.length, last = n % 10, tail = n % 100;
+  const word = (tail > 10 && tail < 20) ? "пунктов" : last === 1 ? "пункт" : (last >= 2 && last <= 4) ? "пункта" : "пунктов";
+  document.getElementById("ruleCount").textContent = `${n} ${word}`;
+  document.getElementById("kpiRules").textContent = n;
+  if (data.codeword) document.getElementById("codeword").textContent = data.codeword;
+  else document.querySelector(".codeword").style.display = "none";
+}
+async function loadRules() {
+  try {
+    const res = await fetch(`${API}/rules`);
+    if (!res.ok) throw new Error("bad status");
+    renderRules(await res.json());
+  } catch (e) { /* остаётся статичный список */ }
+}
+document.getElementById("kpiRules").textContent = document.querySelectorAll("#rulesRoot li").length;
+
+/* ---------- Подсветка карточек за курсором (одно обновление за кадр) ---------- */
+(function spotlight() {
+  if (!matchMedia("(hover: hover)").matches || document.documentElement.classList.contains("lite")) return;
+  let raf = 0, ev = null;
+  addEventListener("pointermove", e => {
+    ev = e;
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      const b = ev.target.closest && ev.target.closest(".block");
+      if (!b) return;
+      const r = b.getBoundingClientRect();
+      b.style.setProperty("--mx", (ev.clientX - r.left) + "px");
+      b.style.setProperty("--my", (ev.clientY - r.top) + "px");
+    });
+  }, { passive: true });
+})();
+
 /* ---------- Роли: загружаются с сервера ---------- */
 // Формат: [{ title, groups: [{ title, items: [[name, status]] }] }]
 // status: "f" — свободна, "k" — бронь, "b" — занята
@@ -625,6 +793,7 @@ function renderSlots() {
                     .filter(([, st]) => st === "f")
                     .map(([name]) => name);
   document.getElementById("slotCount").textContent = free.length + " свободно";
+  document.getElementById("kpiFree").textContent = free.length;
   const key = free.join("\u0001");
   if (key === slotsKey) return;            // ничего не изменилось
   slotsKey = key;
@@ -633,7 +802,7 @@ function renderSlots() {
     return;
   }
   // стекло на каждой роли
-  const glass = ' data-glass="button"';
+  const glass = "";
   slotsRoot.innerHTML = free.map(name =>
     `<button type="button" class="slot${name === selectedSlot ? " is-selected" : ""}"${glass} data-slot="${escapeHtml(name)}">${escapeHtml(name)}</button>`
   ).join("");
@@ -826,6 +995,8 @@ const revealObserver = new IntersectionObserver(entries => {
 document.querySelectorAll(".reveal").forEach(el => revealObserver.observe(el));
 
 /* ---------- Старт ---------- */
+loadRules();
+setInterval(loadRules, 60000);
 loadRoles();
 setInterval(loadRoles, 30000);
 greet();
@@ -1108,6 +1279,20 @@ requestAnimationFrame(() => setActive(dockLinks[0]));
 })();
 </script>
 
+<script>
+/* Лёгкий режим: на слабых устройствах стекло остаётся только на нижней панели,
+   остальные кнопки рисуются обычным CSS. Принудительно: ?lite=1 / ?lite=0 */
+(function () {
+  var q = new URLSearchParams(location.search).get("lite");
+  var weak = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4 ||
+             matchMedia("(prefers-reduced-motion: reduce)").matches || matchMedia("(prefers-reduced-transparency: reduce)").matches;
+  var lite = q === "1" || (q !== "0" && weak);
+  if (lite) {
+    document.documentElement.classList.add("lite");
+    document.querySelectorAll('[data-glass="button"]').forEach(function (el) { el.removeAttribute("data-glass"); });
+  }
+})();
+</script>
 <script src="vendor/liquid-glass.min.js"></script>
 <script>
 (function () {

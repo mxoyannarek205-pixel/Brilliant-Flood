@@ -84,12 +84,21 @@ def tg(method, payload):
         print("tg error:", method, e, flush=True)
         return {"ok": False}
 
+def system_prompt():
+    items = get_rules()["items"]
+    if not items:
+        return SYSTEM_PROMPT
+    lines = "\n".join(
+        f"{i}. {r['text']}" + (f" — {r['penalty']}" if r.get("penalty") else "")
+        for i, r in enumerate(items, 1))
+    return SYSTEM_PROMPT + "\n\nАктуальные правила сообщества (отвечай только по ним):\n" + lines
+
 def ask_gemini(sid, user_text):
     with lock:
         h = list(history.get(sid, []))
     contents = h + [{"role": "user", "parts": [{"text": user_text}]}]
     body = {
-        "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
+        "systemInstruction": {"parts": [{"text": system_prompt()}]},
         "contents": contents,
         "generationConfig": {"maxOutputTokens": 400, "temperature": 0.6},
     }
@@ -279,11 +288,151 @@ def admin_role(rid):
     if request.method == "DELETE":
         ref.delete()
     else:
-        status = (request.get_json(silent=True) or {}).get("status")
-        if status not in VALID_STATUS:
-            return jsonify(error="Неверный статус"), 400
-        ref.update({"status": status})
+        data = request.get_json(silent=True) or {}
+        patch = {}
+        if "status" in data:
+            if data["status"] not in VALID_STATUS:
+                return jsonify(error="Неверный статус"), 400
+            patch["status"] = data["status"]
+        for key, limit in (("name", 80), ("group", 60), ("block", 50)):
+            if key in data:
+                val = str(data[key]).strip()[:limit]
+                if not val:
+                    return jsonify(error="Поле не может быть пустым"), 400
+                patch[key] = val
+        if not patch:
+            return jsonify(error="Нечего менять"), 400
+        if not ref.get().exists:
+            return jsonify(error="Роль не найдена"), 404
+        ref.update(patch)
     invalidate_roles()
+    return jsonify(ok=True)
+
+# ---------- Правила ----------
+DEFAULT_RULES = [
+    ('Ссоры во флуде', 'Мут 30 минут'),
+    ('Рейд', 'Бан'),
+    ('Оскорбление религии и т. д.', 'Бан'),
+    ('Вызов (калл) без администрации или админа', 'Мут 40 минут'),
+    ('Неуважение к администрации и оскорбление её', 'Мут 1 час'),
+    ('Отправка 18+ гифок и всего, что связано с 18+', 'Предупреждение, затем варн и мут на 1 час'),
+    ('Можно выходить, но мы будем очень скучать. При выходе обязательно пишите роль, причину по желанию', ''),
+    ('Оскорбление (если это НЕ рофл и НЕ рейджбейт)', 'Варн и мут на 1 час'),
+    ('Буллинг или осуждение (если это НЕ рофл и НЕ рейджбейт)', 'Варн и мут на 1 час'),
+    ('Больше 3–4 сообщений подряд', 'Предупреждение, затем варн и мут на 30 минут'),
+    ('В чате нельзя обсуждать политику, СВО и подобное', 'Варн и мут на 1 час'),
+    ('Мат допускается, но не как сапожник', 'Мут на 1 час'),
+    ('Запрещено рекламировать каналы, флуды и т. д.', 'Варн, при повторении бан'),
+    ('Запрещены гифки, фото и всё, что связано с насилием', 'Варн'),
+    ('Нельзя брать рест за день до чистки', ''),
+    ('Неактив 7 дней', 'Бан'),
+    ('Если вышли из флуда, вернуться можно только через 2 недели', ''),
+    ('Докс', 'Бан'),
+]
+RULES_COL = "rules"
+rules_cache = {"t": 0, "data": None}
+RULES_TTL = 30
+
+def seed_rules():
+    """Первый запуск: переносим правила, которые раньше были зашиты в index.html."""
+    batch = db.batch()
+    for i, (text, penalty) in enumerate(DEFAULT_RULES):
+        batch.set(db.collection(RULES_COL).document(), {"text": text, "penalty": penalty, "order": (i + 1) * 10})
+    batch.commit()
+
+def read_rules():
+    docs = sorted(db.collection(RULES_COL).stream(), key=lambda d: d.to_dict().get("order", 0))
+    return [{"id": d.id, "text": d.to_dict().get("text", ""), "penalty": d.to_dict().get("penalty", "")} for d in docs]
+
+def invalidate_rules():
+    with lock:
+        rules_cache["t"] = 0
+
+def get_rules():
+    now = time.time()
+    with lock:
+        if rules_cache["data"] is not None and now - rules_cache["t"] < RULES_TTL:
+            return rules_cache["data"]
+    try:
+        items = read_rules()
+    except Exception:
+        print("rules load error:\n" + traceback.format_exc(), flush=True)
+        items = []
+    if not items:  # база пуста — показываем правила по умолчанию
+        items = [{"id": None, "text": t, "penalty": p} for t, p in DEFAULT_RULES]
+    data = {"items": items, "codeword": load_settings().get("codeword", "")}
+    with lock:
+        rules_cache.update({"t": now, "data": data})
+    return data
+
+@app.get("/rules")
+def public_rules():
+    return jsonify(get_rules())
+
+@app.get("/admin/rules")
+def admin_rules_list():
+    err = require_admin()
+    if err:
+        return err
+    items = read_rules()
+    if not items:
+        seed_rules()
+        items = read_rules()
+        invalidate_rules()
+    return jsonify(items=items, codeword=load_settings(force=True).get("codeword", ""))
+
+def _rule_fields(data):
+    text = str(data.get("text", "")).strip()[:300]
+    penalty = str(data.get("penalty", "")).strip()[:120]
+    return text, penalty
+
+@app.post("/admin/rules")
+def admin_rule_add():
+    err = require_admin()
+    if err:
+        return err
+    text, penalty = _rule_fields(request.get_json(silent=True) or {})
+    if not text:
+        return jsonify(error="Введите текст правила"), 400
+    if not read_rules():
+        seed_rules()
+    last = max([r.to_dict().get("order", 0) for r in db.collection(RULES_COL).stream()] or [0])
+    ref = db.collection(RULES_COL).document()
+    ref.set({"text": text, "penalty": penalty, "order": last + 10})
+    invalidate_rules()
+    return jsonify(ok=True, id=ref.id)
+
+@app.post("/admin/rules/reorder")
+def admin_rule_reorder():
+    err = require_admin()
+    if err:
+        return err
+    ids = (request.get_json(silent=True) or {}).get("ids")
+    if not isinstance(ids, list) or not ids or not all(isinstance(i, str) for i in ids):
+        return jsonify(error="Неверный порядок"), 400
+    batch = db.batch()
+    for i, rid in enumerate(ids):
+        batch.update(db.collection(RULES_COL).document(rid), {"order": (i + 1) * 10})
+    batch.commit()
+    invalidate_rules()
+    return jsonify(ok=True)
+
+@app.route("/admin/rules/<rid>", methods=["POST", "DELETE"])
+def admin_rule(rid):
+    err = require_admin()
+    if err:
+        return err
+    ref = db.collection(RULES_COL).document(rid)
+    if request.method == "DELETE":
+        ref.delete()
+    else:
+        text, penalty = _rule_fields(request.get_json(silent=True) or {})
+        if not text:
+            return jsonify(error="Введите текст правила"), 400
+        if not ref.get().exists:
+            return jsonify(error="Правило не найдено"), 404
+        ref.update({"text": text, "penalty": penalty})
+    invalidate_rules()
     return jsonify(ok=True)
 
 # ---------- Настройки сайта (новый год, звук) ----------
@@ -305,6 +454,7 @@ DEFAULT_SETTINGS = {
     "hat": True,
     "sound": 0.6,                 # громкость капель стекла, 0..1
     "fire_token": 0,              # время (мс), когда админ нажал «Салют сейчас»
+    "codeword": "зайцы чик зеркало шик",  # кодовое слово из блока «Правила»
 }
 
 def _int_in(v, lo, hi):
@@ -341,6 +491,8 @@ def clean_settings(raw):
         out["show_ms"] = _int_in(raw["show_ms"], 3000, 30000)
     if "sound" in raw:
         out["sound"] = max(0.0, min(1.0, float(raw["sound"])))
+    if "codeword" in raw:
+        out["codeword"] = str(raw["codeword"]).strip()[:100]
     return out
 
 def load_settings(force=False):
@@ -366,6 +518,7 @@ def save_settings(patch):
     db.collection(SETTINGS_DOC[0]).document(SETTINGS_DOC[1]).set(patch, merge=True)
     with lock:
         settings_cache["t"] = 0
+        rules_cache["t"] = 0
 
 @app.get("/settings")
 def public_settings():

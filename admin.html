@@ -118,6 +118,27 @@
   .btns { display: flex; gap: 8px; flex-wrap: wrap; }
 
   .empty { color: var(--ink-3); font-size: 14px; padding: 12px 0; }
+
+  .tabs { display: flex; gap: 6px; padding: 5px; border-radius: 999px; background: #fff; border: 1px solid var(--line); width: fit-content; margin: 0 0 16px; }
+  .tab { font: inherit; font-weight: 700; font-size: 14px; padding: 9px 18px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-2); cursor: pointer; transition: background-color .2s, color .2s, transform .2s var(--ease); }
+  .tab:active { transform: scale(.96); }
+  .tab.is-on { background: var(--accent); color: #fff; }
+
+  .rule-row { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: #fbf7f9; }
+  .rule-row__n { flex: none; width: 26px; height: 26px; border-radius: 9px; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 12px; display: grid; place-items: center; margin-top: 1px; }
+  .rule-row__main { flex: 1; min-width: 0; }
+  .rule-row__text { font-weight: 600; font-size: 15px; overflow-wrap: anywhere; }
+  .rule-row__pen { display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 2px 9px; border-radius: 999px; }
+  .rule-row__act { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .btn--icon { padding: 7px 11px; }
+  .btn:active:not(:disabled) { transform: scale(.96); }
+
+  dialog { border: 0; border-radius: 20px; padding: 22px; width: min(480px, calc(100vw - 32px)); box-shadow: 0 24px 60px rgba(31,26,29,.25); font-family: inherit; color: var(--ink); }
+  dialog::backdrop { background: rgba(31,26,29,.38); }
+  dialog h2 { font-family: 'Unbounded', system-ui, sans-serif; font-weight: 500; font-size: 17px; margin: 0 0 14px; }
+  dialog .field + .field, dialog label.lbl + .field { margin-top: 8px; }
+  dialog label.lbl { display: block; font-size: 13px; font-weight: 700; color: var(--ink-2); margin: 12px 0 4px; }
+  textarea.field { resize: vertical; min-height: 84px; }
   @media (prefers-reduced-motion: reduce) {
     .card { animation: none; opacity: 1; transform: none; }
     .spin { animation-duration: 3s; }
@@ -136,13 +157,18 @@
     </div>
   </div>
 
-  <div class="panel" id="addBox" hidden>
+  <div id="app" hidden>
+  <div class="tabs" role="tablist">
+    <button class="tab is-on" data-tab="roles" role="tab">Роли</button>
+    <button class="tab" data-tab="rules" role="tab">Правила</button>
+    <button class="tab" data-tab="site" role="tab">Сайт</button>
+  </div>
+
+  <section data-panel="roles">
+  <div class="panel" id="addBox">
     <div class="group-title" style="margin-top:0">Добавить роль</div>
     <div class="grid">
-      <select id="nBlock" class="field">
-        <option value="Twisted Roles">Twisted Roles</option>
-        <option value="Roles">Roles</option>
-      </select>
+      <input id="nBlock" class="field" list="blocks" value="Roles" placeholder="Блок, например Roles">
       <input id="nGroup" class="field" list="groups" placeholder="Группа, например Леталы или Бронь">
       <input id="nName" class="field" placeholder="Название роли">
       <select id="nStatus" class="field">
@@ -152,6 +178,7 @@
       </select>
     </div>
     <datalist id="groups"></datalist>
+    <datalist id="blocks"></datalist>
     <div class="row-end">
       <button id="addBtn" class="btn">Добавить</button>
       <span id="addMsg" class="msg"></span>
@@ -159,7 +186,26 @@
   </div>
 
 
-  <div class="panel" id="setBox" hidden>
+  <div id="list"></div>
+  </section>
+
+  <section data-panel="rules" hidden>
+    <div class="panel">
+      <div class="group-title" style="margin-top:0">Кодовое слово</div>
+      <div class="grid">
+        <input id="codeword" class="field" placeholder="Кодовое слово (пусто — скрыть на сайте)" maxlength="100">
+        <button id="codeSave" class="btn">Сохранить слово</button>
+      </div>
+      <div class="row-end">
+        <button id="ruleAdd" class="btn">+ Добавить правило</button>
+        <span id="ruleMsg" class="msg"></span>
+      </div>
+    </div>
+    <div class="list" id="rulesList"></div>
+  </section>
+
+  <section data-panel="site" hidden>
+  <div class="panel" id="setBox">
     <div class="group-title" style="margin-top:0">Настройки сайта · Новый год</div>
 
     <div class="set-row">
@@ -234,8 +280,39 @@
     <p class="hint">Изменения доходят до посетителей в течение минуты. «Салют сейчас» увидят все, кто откроет сайт в ближайшие 15 минут (один раз за визит).</p>
   </div>
 
-  <div id="list"></div>
+  </section>
+  </div>
 </div>
+
+<dialog id="editDlg">
+  <h2>Изменить роль</h2>
+  <label class="lbl" for="eBlock">Блок</label>
+  <input id="eBlock" class="field" list="blocks">
+  <label class="lbl" for="eGroup">Группа</label>
+  <input id="eGroup" class="field" list="groups">
+  <label class="lbl" for="eName">Название</label>
+  <input id="eName" class="field">
+  <label class="lbl" for="eStatus">Статус</label>
+  <select id="eStatus" class="field">
+    <option value="f">Свободна</option><option value="k">Бронь</option><option value="b">Занята</option>
+  </select>
+  <div class="row-end">
+    <div class="btns"><button id="eSave" class="btn">Сохранить</button><button id="eCancel" class="btn btn--ghost">Отмена</button></div>
+    <span id="eMsg" class="msg"></span>
+  </div>
+</dialog>
+
+<dialog id="ruleDlg">
+  <h2 id="ruleDlgTitle">Правило</h2>
+  <label class="lbl" for="rText">Текст правила</label>
+  <textarea id="rText" class="field" maxlength="300"></textarea>
+  <label class="lbl" for="rPen">Наказание (необязательно)</label>
+  <input id="rPen" class="field" maxlength="120" placeholder="Например: Мут 1 час">
+  <div class="row-end">
+    <div class="btns"><button id="rSave" class="btn">Сохранить</button><button id="rCancel" class="btn btn--ghost">Отмена</button></div>
+    <span id="rMsg" class="msg"></span>
+  </div>
+</dialog>
 
 <script>
 const API = "https://brilliant-flood.onrender.com";
@@ -280,6 +357,9 @@ function render() {
   const groupNames = new Set(["Бронь"]);
   ROLES.forEach(r => groupNames.add(r.group));
   $("groups").innerHTML = [...groupNames].map(g => `<option value="${esc(g)}">`).join("");
+  const blockNames = new Set(["Twisted Roles", "Roles"]);
+  ROLES.forEach(r => blockNames.add(r.block));
+  $("blocks").innerHTML = [...blockNames].map(b => `<option value="${esc(b)}">`).join("");
 
   const byBlock = {};
   ROLES.forEach(r => {
@@ -307,6 +387,7 @@ function render() {
             <div class="card__right">
               <span class="badge badge--${s.cls}">${label}</span>
               <div class="card__actions">
+                <button class="btn btn--ghost btn--sm" data-act="edit" data-id="${r.id}" ${busy ? "disabled" : ""}>Изменить</button>
                 <button class="btn btn--ghost btn--sm" data-act="toggle" data-id="${r.id}" ${busy ? "disabled" : ""}>Сменить</button>
                 <button class="btn btn--danger btn--sm" data-act="del" data-id="${r.id}" ${busy ? "disabled" : ""}>Удалить</button>
               </div>
@@ -327,8 +408,8 @@ $("login").addEventListener("click", async () => {
   $("authMsg").textContent = "Проверяем…";
   try {
     await loadRoles();
-    $("addBox").hidden = false;
-    $("setBox").hidden = false;
+    $("app").hidden = false;
+    loadRules().catch(e => { $("ruleMsg").textContent = e.message; });
     loadSettings().catch(e => { $("setMsg").textContent = "Настройки: " + e.message; });
     $("authMsg").textContent = "Вход выполнен";
   } catch (e) {
@@ -341,6 +422,15 @@ $("list").addEventListener("click", async e => {
   const b = e.target.closest("button[data-act]");
   if (!b) return;
   const id = b.dataset.id;
+  if (b.dataset.act === "edit") {
+    const role = ROLES.find(r => r.id === id);
+    editId = id;
+    $("eBlock").value = role.block; $("eGroup").value = role.group;
+    $("eName").value = role.name; $("eStatus").value = role.status;
+    $("eMsg").textContent = "";
+    $("editDlg").showModal();
+    return;
+  }
   try {
     if (b.dataset.act === "toggle") {
       const role = ROLES.find(r => r.id === id);
@@ -384,6 +474,94 @@ $("addBtn").addEventListener("click", async () => {
   } finally {
     btn.disabled = false;
   }
+});
+
+/* ---------- Изменение роли ---------- */
+let editId = null;
+$("eCancel").addEventListener("click", () => $("editDlg").close());
+$("eSave").addEventListener("click", async () => {
+  const b = $("eSave"); b.disabled = true; $("eMsg").textContent = "Сохраняем…";
+  try {
+    await api(`/admin/roles/${editId}`, { method: "POST", body: JSON.stringify({
+      block: $("eBlock").value.trim(), group: $("eGroup").value.trim(),
+      name: $("eName").value.trim(), status: $("eStatus").value }) });
+    $("editDlg").close();
+    await loadRoles();
+  } catch (e) { $("eMsg").textContent = e.message; }
+  finally { b.disabled = false; }
+});
+
+/* ---------- Вкладки ---------- */
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+  document.querySelectorAll(".tab").forEach(x => x.classList.toggle("is-on", x === t));
+  document.querySelectorAll("[data-panel]").forEach(p => p.hidden = p.dataset.panel !== t.dataset.tab);
+}));
+
+/* ---------- Правила ---------- */
+let RULES = [], ruleEditId = null;
+async function loadRules() {
+  const r = await api("/admin/rules");
+  RULES = r.items; $("codeword").value = r.codeword || "";
+  renderRules();
+}
+function renderRules() {
+  $("rulesList").innerHTML = RULES.length ? RULES.map((r, i) => `
+    <div class="rule-row">
+      <span class="rule-row__n">${i + 1}</span>
+      <div class="rule-row__main">
+        <div class="rule-row__text">${esc(r.text)}</div>
+        ${r.penalty ? `<span class="rule-row__pen">${esc(r.penalty)}</span>` : ""}
+      </div>
+      <div class="rule-row__act">
+        <button class="btn btn--ghost btn--sm btn--icon" data-ra="up" data-i="${i}" ${i === 0 ? "disabled" : ""} aria-label="Выше">↑</button>
+        <button class="btn btn--ghost btn--sm btn--icon" data-ra="down" data-i="${i}" ${i === RULES.length - 1 ? "disabled" : ""} aria-label="Ниже">↓</button>
+        <button class="btn btn--ghost btn--sm" data-ra="edit" data-i="${i}">Изменить</button>
+        <button class="btn btn--danger btn--sm" data-ra="del" data-i="${i}">Удалить</button>
+      </div>
+    </div>`).join("") : '<p class="empty">Правил пока нет</p>';
+}
+function openRuleDlg(rule) {
+  ruleEditId = rule ? rule.id : null;
+  $("ruleDlgTitle").textContent = rule ? "Изменить правило" : "Новое правило";
+  $("rText").value = rule ? rule.text : ""; $("rPen").value = rule ? rule.penalty : "";
+  $("rMsg").textContent = ""; $("ruleDlg").showModal();
+}
+$("ruleAdd").addEventListener("click", () => openRuleDlg(null));
+$("rCancel").addEventListener("click", () => $("ruleDlg").close());
+$("rSave").addEventListener("click", async () => {
+  const b = $("rSave"); b.disabled = true; $("rMsg").textContent = "Сохраняем…";
+  try {
+    const body = JSON.stringify({ text: $("rText").value.trim(), penalty: $("rPen").value.trim() });
+    await api(ruleEditId ? `/admin/rules/${ruleEditId}` : "/admin/rules", { method: "POST", body });
+    $("ruleDlg").close(); await loadRules();
+    $("ruleMsg").textContent = "Сохранено. На сайте появится в течение минуты";
+  } catch (e) { $("rMsg").textContent = e.message; }
+  finally { b.disabled = false; }
+});
+$("rulesList").addEventListener("click", async e => {
+  const b = e.target.closest("button[data-ra]");
+  if (!b) return;
+  const i = +b.dataset.i, rule = RULES[i];
+  try {
+    if (b.dataset.ra === "edit") return openRuleDlg(rule);
+    if (b.dataset.ra === "del") {
+      if (!confirm("Удалить правило?")) return;
+      await api(`/admin/rules/${rule.id}`, { method: "DELETE" });
+    } else {
+      const j = b.dataset.ra === "up" ? i - 1 : i + 1;
+      const ids = RULES.map(r => r.id); [ids[i], ids[j]] = [ids[j], ids[i]];
+      b.disabled = true;
+      await api("/admin/rules/reorder", { method: "POST", body: JSON.stringify({ ids }) });
+    }
+    await loadRules();
+    $("ruleMsg").textContent = "Сохранено. На сайте появится в течение минуты";
+  } catch (err) { $("ruleMsg").textContent = err.message; }
+});
+$("codeSave").addEventListener("click", async () => {
+  try {
+    await api("/admin/settings", { method: "POST", body: JSON.stringify({ codeword: $("codeword").value.trim() }) });
+    $("ruleMsg").textContent = "Кодовое слово сохранено";
+  } catch (e) { $("ruleMsg").textContent = e.message; }
 });
 
 /* ---------- Настройки сайта ---------- */
