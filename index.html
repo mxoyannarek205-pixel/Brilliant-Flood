@@ -263,7 +263,7 @@
     <div class="slots" id="slotsRoot"></div>
     <div class="book-bar">
       <span class="book-bar__picked" id="picked">Выберите свободную роль</span>
-      <button class="book-btn" id="bookBtn" disabled>Бронировать</button>
+      <button class="book-btn" id="bookBtn" disabled data-glass="button">Бронировать</button>
     </div>
   </section>
 
@@ -378,8 +378,8 @@
     <div class="block__head"><h2>Чат</h2><span class="muted" id="chatStatus">Подключение…</span></div>
     <div class="chat">
       <div class="chat__modes">
-        <button type="button" class="mode is-active" data-mode="ai">Общаться с ИИ</button>
-        <button type="button" class="mode" data-mode="admin">Общаться с администратором</button>
+        <button type="button" class="mode is-active" data-mode="ai" data-glass="button">Общаться с ИИ</button>
+        <button type="button" class="mode" data-mode="admin" data-glass="button">Общаться с администратором</button>
       </div>
       <p class="chat__hint" id="modeHint">ИИ ответит сразу и поможет с правилами, ролями и бронью.</p>
       <div class="chat__log" id="log">
@@ -390,7 +390,7 @@
           <input id="name" placeholder="Имя" maxlength="30">
           <textarea id="text" rows="2" placeholder="Напишите помощнику…" maxlength="500"></textarea>
         </div>
-        <button type="submit" class="chat__send" id="sendBtn">Отправить</button>
+        <button type="submit" class="chat__send" id="sendBtn" data-glass="button">Отправить</button>
       </form>
     </div>
   </section>
@@ -787,6 +787,9 @@ load();
 setInterval(load, 3000);
 requestAnimationFrame(() => setActive(dockLinks[0]));
 </script>
+
+<script src="https://cdn.jsdelivr.net/gh/millkivey/liquid-glass@1/dist/liquid-glass.min.js"></script>
+<script>LiquidGlass.config.sound = 0.6</script>
 
 </body>
 </html>
