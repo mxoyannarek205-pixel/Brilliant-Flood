@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Админка ролей</title>
+<title>Админка</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -104,6 +104,19 @@
   .card:hover .card__actions, .card:focus-within .card__actions { opacity: 1; transform: none; }
   @media (hover: none) { .card__actions { opacity: 1; transform: none; } }
 
+
+  .set-row { display: grid; gap: 6px; margin-top: 14px; }
+  .set-row > label.lbl { font-size: 13px; font-weight: 700; color: var(--ink-2); }
+  .set-grid { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; }
+  .dt { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; color: var(--ink-3); font-size: 13px; }
+  .dt .field { width: 72px; padding: 9px 10px; text-align: center; }
+  .checks { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+  .check { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; cursor: pointer; }
+  .check input { width: 18px; height: 18px; accent-color: var(--accent); }
+  .hint { font-size: 12px; color: var(--ink-3); margin: 2px 0 0; }
+  input[type=range].field { padding: 0; height: 28px; accent-color: var(--accent); border: 0; box-shadow: none; }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+
   .empty { color: var(--ink-3); font-size: 14px; padding: 12px 0; }
   @media (prefers-reduced-motion: reduce) {
     .card { animation: none; opacity: 1; transform: none; }
@@ -113,7 +126,7 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>Админка ролей</h1>
+  <h1>Админка</h1>
 
   <div class="panel">
     <input id="pw" class="field" type="password" placeholder="Пароль администратора" autocomplete="current-password">
@@ -143,6 +156,82 @@
       <button id="addBtn" class="btn">Добавить</button>
       <span id="addMsg" class="msg"></span>
     </div>
+  </div>
+
+
+  <div class="panel" id="setBox" hidden>
+    <div class="group-title" style="margin-top:0">Настройки сайта · Новый год</div>
+
+    <div class="set-row">
+      <label class="lbl" for="sDecor">Новогодний декор (гирлянда, снег, шапка)</label>
+      <select id="sDecor" class="field">
+        <option value="auto">Автоматически по датам</option>
+        <option value="on">Всегда включён</option>
+        <option value="off">Выключен</option>
+      </select>
+      <div class="dt">с
+        <input class="field" id="dfD" type="number" min="1" max="31" aria-label="день начала">
+        <input class="field" id="dfM" type="number" min="1" max="12" aria-label="месяц начала">
+        до
+        <input class="field" id="dtD" type="number" min="1" max="31" aria-label="день конца">
+        <input class="field" id="dtM" type="number" min="1" max="12" aria-label="месяц конца">
+        <span>(день, месяц; в 00:00 по МСК)</span>
+      </div>
+    </div>
+
+    <div class="set-row">
+      <label class="lbl" for="sFw">Салют для каждого посетителя</label>
+      <select id="sFw" class="field">
+        <option value="auto">Автоматически по датам</option>
+        <option value="on">Всегда включён</option>
+        <option value="off">Выключен</option>
+      </select>
+      <div class="dt">с
+        <input class="field" id="ffD" type="number" min="1" max="31" aria-label="день начала">
+        <input class="field" id="ffM" type="number" min="1" max="12" aria-label="месяц начала">
+        <input class="field" id="ffH" type="number" min="0" max="23" aria-label="час начала">
+        до
+        <input class="field" id="ftD" type="number" min="1" max="31" aria-label="день конца">
+        <input class="field" id="ftM" type="number" min="1" max="12" aria-label="месяц конца">
+        <input class="field" id="ftH" type="number" min="0" max="23" aria-label="час конца">
+        <span>(день, месяц, час по МСК)</span>
+      </div>
+      <div class="dt">длится
+        <input class="field" id="sShow" type="number" min="3" max="30" aria-label="секунд"> сек.
+      </div>
+    </div>
+
+    <div class="set-row">
+      <label class="lbl">Что показывать</label>
+      <div class="checks">
+        <label class="check"><input type="checkbox" id="sGarland"> Гирлянда и шары</label>
+        <label class="check"><input type="checkbox" id="sSnow"> Снег</label>
+        <label class="check"><input type="checkbox" id="sHat"> Шапка на логотипе</label>
+      </div>
+    </div>
+
+    <div class="set-row">
+      <label class="lbl">Повтор</label>
+      <label class="check"><input type="checkbox" id="sEvery"> Каждый год</label>
+      <div class="dt" id="lastRow">Показывать в последний раз в январе
+        <input class="field" id="sLast" type="number" min="2024" max="2100" style="width:92px" aria-label="последний год">
+      </div>
+      <p class="hint">Если «каждый год» выключено, после января этого года новогодний режим пропадёт навсегда.</p>
+    </div>
+
+    <div class="set-row">
+      <label class="lbl" for="sSound">Звук капель на стекле: <span id="soundVal"></span></label>
+      <input id="sSound" class="field" type="range" min="0" max="100" step="5">
+    </div>
+
+    <div class="row-end">
+      <div class="btns">
+        <button id="setSave" class="btn">Сохранить</button>
+        <button id="fireNow" class="btn btn--ghost">🎆 Салют сейчас у всех</button>
+      </div>
+      <span id="setMsg" class="msg"></span>
+    </div>
+    <p class="hint">Изменения доходят до посетителей в течение минуты. «Салют сейчас» увидят все, кто откроет сайт в ближайшие 15 минут (один раз за визит).</p>
   </div>
 
   <div id="list"></div>
@@ -239,6 +328,8 @@ $("login").addEventListener("click", async () => {
   try {
     await loadRoles();
     $("addBox").hidden = false;
+    $("setBox").hidden = false;
+    loadSettings().catch(e => { $("setMsg").textContent = "Настройки: " + e.message; });
     $("authMsg").textContent = "Вход выполнен";
   } catch (e) {
     PW = "";
@@ -293,6 +384,56 @@ $("addBtn").addEventListener("click", async () => {
   } finally {
     btn.disabled = false;
   }
+});
+
+/* ---------- Настройки сайта ---------- */
+const NUM = (id, def) => { const v = parseInt($(id).value, 10); return Number.isFinite(v) ? v : def; };
+function fillSettings(c) {
+  $("sDecor").value = c.decor_mode; $("sFw").value = c.fw_mode;
+  [$("dfM").value, $("dfD").value] = [c.decor_from[0], c.decor_from[1]];
+  [$("dtM").value, $("dtD").value] = [c.decor_to[0], c.decor_to[1]];
+  [$("ffM").value, $("ffD").value, $("ffH").value] = c.fw_from;
+  [$("ftM").value, $("ftD").value, $("ftH").value] = c.fw_to;
+  $("sShow").value = Math.round(c.show_ms / 1000);
+  $("sGarland").checked = c.garland; $("sSnow").checked = c.snow; $("sHat").checked = c.hat;
+  $("sEvery").checked = c.every_year; $("sLast").value = c.last_year;
+  $("sSound").value = Math.round(c.sound * 100);
+  syncSettingsUi();
+}
+function syncSettingsUi() {
+  $("lastRow").style.display = $("sEvery").checked ? "none" : "";
+  $("soundVal").textContent = $("sSound").value + "%";
+}
+function readSettings() {
+  return {
+    decor_mode: $("sDecor").value, fw_mode: $("sFw").value,
+    decor_from: [NUM("dfM", 12), NUM("dfD", 15)], decor_to: [NUM("dtM", 1), NUM("dtD", 10)],
+    fw_from: [NUM("ffM", 1), NUM("ffD", 1), NUM("ffH", 0)], fw_to: [NUM("ftM", 1), NUM("ftD", 3), NUM("ftH", 20)],
+    show_ms: NUM("sShow", 9) * 1000,
+    garland: $("sGarland").checked, snow: $("sSnow").checked, hat: $("sHat").checked,
+    every_year: $("sEvery").checked, last_year: NUM("sLast", 2027),
+    sound: NUM("sSound", 60) / 100,
+  };
+}
+async function loadSettings() { fillSettings(await api("/admin/settings")); }
+$("sEvery").addEventListener("change", syncSettingsUi);
+$("sSound").addEventListener("input", syncSettingsUi);
+
+$("setSave").addEventListener("click", async () => {
+  const b = $("setSave"); b.disabled = true; $("setMsg").textContent = "Сохраняем…";
+  try {
+    const r = await api("/admin/settings", { method: "POST", body: JSON.stringify(readSettings()) });
+    fillSettings(r.settings);
+    $("setMsg").textContent = "Сохранено";
+  } catch (e) { $("setMsg").textContent = e.message; }
+  finally { b.disabled = false; }
+});
+$("fireNow").addEventListener("click", async () => {
+  if (!confirm("Запустить салют у всех, кто сейчас на сайте или зайдёт в ближайшие 15 минут?")) return;
+  const b = $("fireNow"); b.disabled = true;
+  try { await api("/admin/fire", { method: "POST", body: "{}" }); $("setMsg").textContent = "Салют запущен — посетители увидят его в течение минуты"; }
+  catch (e) { $("setMsg").textContent = e.message; }
+  finally { b.disabled = false; }
 });
 </script>
 </body>

@@ -286,5 +286,119 @@ def admin_role(rid):
     invalidate_roles()
     return jsonify(ok=True)
 
+# ---------- Настройки сайта (новый год, звук) ----------
+SETTINGS_DOC = ("settings", "site")
+SETTINGS_TTL = 30
+settings_cache = {"t": 0, "data": None}
+DEFAULT_SETTINGS = {
+    "decor_mode": "auto",         # auto — по датам, on — всегда, off — выключен
+    "fw_mode": "auto",            # auto — по датам, on — всегда, off — выключен
+    "decor_from": [12, 15],       # [месяц, день]
+    "decor_to": [1, 10],
+    "fw_from": [1, 1, 0],         # [месяц, день, час] по МСК
+    "fw_to": [1, 3, 20],
+    "every_year": True,           # False — только до last_year
+    "last_year": 2027,
+    "show_ms": 9000,              # длительность салюта
+    "snow": True,
+    "garland": True,
+    "hat": True,
+    "sound": 0.6,                 # громкость капель стекла, 0..1
+    "fire_token": 0,              # время (мс), когда админ нажал «Салют сейчас»
+}
+
+def _int_in(v, lo, hi):
+    v = int(v)
+    if not lo <= v <= hi:
+        raise ValueError
+    return v
+
+def _date(v, n):
+    if not isinstance(v, list) or len(v) != n:
+        raise ValueError
+    out = [_int_in(v[0], 1, 12), _int_in(v[1], 1, 31)]
+    if n == 3:
+        out.append(_int_in(v[2], 0, 23))
+    return out
+
+def clean_settings(raw):
+    """Принимает только известные поля, проверяет значения."""
+    out = {}
+    for k in ("decor_mode", "fw_mode"):
+        if k in raw:
+            if raw[k] not in ("auto", "on", "off"):
+                raise ValueError(k)
+            out[k] = raw[k]
+    for k, n in (("decor_from", 2), ("decor_to", 2), ("fw_from", 3), ("fw_to", 3)):
+        if k in raw:
+            out[k] = _date(raw[k], n)
+    for k in ("every_year", "snow", "garland", "hat"):
+        if k in raw:
+            out[k] = bool(raw[k])
+    if "last_year" in raw:
+        out["last_year"] = _int_in(raw["last_year"], 2024, 2100)
+    if "show_ms" in raw:
+        out["show_ms"] = _int_in(raw["show_ms"], 3000, 30000)
+    if "sound" in raw:
+        out["sound"] = max(0.0, min(1.0, float(raw["sound"])))
+    return out
+
+def load_settings(force=False):
+    now = time.time()
+    with lock:
+        if not force and settings_cache["data"] is not None and now - settings_cache["t"] < SETTINGS_TTL:
+            return dict(settings_cache["data"])
+    data = dict(DEFAULT_SETTINGS)
+    try:
+        snap = db.collection(SETTINGS_DOC[0]).document(SETTINGS_DOC[1]).get()
+        if snap.exists:
+            stored = snap.to_dict() or {}
+            data.update(clean_settings(stored))
+            if isinstance(stored.get("fire_token"), (int, float)):
+                data["fire_token"] = int(stored["fire_token"])
+    except Exception:
+        print("settings load error:\n" + traceback.format_exc(), flush=True)
+    with lock:
+        settings_cache.update({"t": now, "data": data})
+    return dict(data)
+
+def save_settings(patch):
+    db.collection(SETTINGS_DOC[0]).document(SETTINGS_DOC[1]).set(patch, merge=True)
+    with lock:
+        settings_cache["t"] = 0
+
+@app.get("/settings")
+def public_settings():
+    return jsonify(load_settings())
+
+@app.get("/admin/settings")
+def admin_get_settings():
+    err = require_admin()
+    if err:
+        return err
+    return jsonify(load_settings(force=True))
+
+@app.post("/admin/settings")
+def admin_set_settings():
+    err = require_admin()
+    if err:
+        return err
+    try:
+        patch = clean_settings(request.get_json(silent=True) or {})
+    except (ValueError, TypeError):
+        return jsonify(error="Некорректные значения настроек"), 400
+    if not patch:
+        return jsonify(error="Нечего сохранять"), 400
+    save_settings(patch)
+    return jsonify(ok=True, settings=load_settings(force=True))
+
+@app.post("/admin/fire")
+def admin_fire():
+    err = require_admin()
+    if err:
+        return err
+    save_settings({"fire_token": int(time.time() * 1000)})
+    return jsonify(ok=True)
+
 if __name__ == "__main__":
     app.run(port=int(os.environ.get("PORT", 5000)))

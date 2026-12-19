@@ -66,7 +66,7 @@
   /* ---------- Секции ---------- */
   main { max-width: 960px; margin: 0 auto; padding: 16px 20px 0; }
   .block {
-    background: rgba(255, 255, 255, .92);
+    background: rgba(255, 255, 255, .8);
     border: 1px solid #f3e3ec; border-radius: 20px;
     padding: 28px 24px; margin: 16px 0; scroll-margin-top: 24px;
   }
@@ -204,35 +204,70 @@
   }
   .chat__send:disabled { opacity: .5; cursor: default; }
 
-  /* ---------- Нижняя панель ---------- */
+  /* ---------- Нижняя панель (стекло: data-glass="tabs") ---------- */
   .dock {
-    position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom));
-    transform: translateX(-50%); z-index: 50;
+    position: fixed; left: 0; right: 0; margin-inline: auto; width: fit-content;
+    bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 50;
     display: flex; gap: 4px; padding: 6px;
-    background: rgba(255,255,255,.95);
-    border: 1px solid #f1e0e9; border-radius: 22px;
+    background: rgba(255,255,255,.35);
+    border-radius: 26px;
     box-shadow: 0 12px 32px rgba(31,26,29,.12);
-  }
-  .dock__pill {
-    position: absolute; top: 6px; bottom: 6px; left: 6px; width: 0;
-    background: var(--ink); border-radius: 16px;
-    transition: left .35s cubic-bezier(.2,.8,.2,1), width .35s cubic-bezier(.2,.8,.2,1);
+    --glass-blur: 3;
+    --glass-pill: rgba(224,86,143,.22);
   }
   .dock a {
     position: relative; z-index: 1; text-decoration: none;
-    padding: 12px 22px; border-radius: 16px; font-weight: 700; font-size: 15px;
+    padding: 12px 22px; border-radius: 20px; font-weight: 700; font-size: 15px;
     color: var(--ink-2); transition: color .25s;
   }
-  .dock a.is-active { color: #fff; }
+  .dock a.is-active { color: var(--accent-ink); }
 
   .reveal { opacity: 0; transform: translateY(12px); transition: opacity .6s ease, transform .6s ease; }
   .reveal.is-in { opacity: 1; transform: none; }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .reveal { opacity: 1; transform: none; transition: none; }
-    .dock__pill { transition: none; }
   }
-  footer { text-align: center; color: var(--ink-3); font-size: 13px; padding: 24px 0 8px; }
+  footer { text-align: center; color: var(--ink-3); font-size: 13px; padding: 24px 16px 8px; }
+  .legal { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin-bottom: 8px; }
+  .legal a { color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--accent-line); text-underline-offset: 3px; }
+  .legal a:hover { color: var(--accent-ink); text-decoration-color: var(--accent); }
+  .legal-note { margin: 10px 2px 0; font-size: 12px; line-height: 1.45; color: var(--ink-3); }
+  .legal-note a { color: var(--ink-2); }
+
+  /* ---------- Новый год (включается сам по дате, см. скрипт внизу) ---------- */
+  html.ny-g .hero { padding-top: 112px; }
+  @media (min-width: 720px) { html.ny-g .hero { padding-top: 124px; } }
+  .ny-garland { position: absolute; top: 0; left: 0; width: 100%; pointer-events: none; z-index: 45; overflow: hidden; }
+  .ny-garland svg { display: block; }
+  .ny-needles { fill: none; stroke: #2f8f5b; stroke-width: 7; stroke-linecap: round; stroke-dasharray: 1 4; }
+  .ny-wire { fill: none; stroke: #1d5c3a; stroke-width: 2; }
+  .ny-b { animation: ny-tw 2.2s ease-in-out infinite; }
+  @keyframes ny-tw { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
+  .ny-snow { position: fixed; inset: 0; pointer-events: none; z-index: 40; }
+  .ny-hatwrap { position: relative; }
+  .ny-hat { position: absolute; width: 34%; top: -13%; left: -5%; transform: rotate(-12deg); pointer-events: none; filter: drop-shadow(0 3px 4px rgba(0,0,0,.22)); }
+  .ny-shade {
+    position: fixed; inset: 0; pointer-events: none; z-index: 9998; opacity: 0; transition: opacity .8s;
+    background: radial-gradient(120% 90% at 50% 100%, #2b1650 0%, #0d0820 70%);
+  }
+  .ny-shade.on { opacity: .93; }
+  .ny-fw { position: fixed; inset: 0; pointer-events: none; z-index: 9999; }
+  .ny-hello {
+    position: fixed; left: 0; right: 0; top: 33%; text-align: center; z-index: 10000; pointer-events: none;
+    color: #fff; font-family: var(--font-display); padding: 0 16px;
+    opacity: 0; transform: translateY(10px) scale(.96); transition: opacity .7s, transform .7s;
+    text-shadow: 0 2px 22px rgba(255,110,190,.75);
+  }
+  .ny-hello.on { opacity: 1; transform: none; }
+  .ny-hello b { display: block; font-weight: 700; font-size: clamp(30px, 8vw, 64px); line-height: 1.1; }
+  .ny-hello i { display: block; margin-top: 8px; font-style: normal; font-size: clamp(18px, 4vw, 28px); letter-spacing: .3em; color: #ffd166; }
+  .ny-toast {
+    position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%); z-index: 60;
+    padding: 10px 16px; border-radius: 999px; background: rgba(255,255,255,.92); border: 1px solid var(--accent-line);
+    color: var(--accent-ink); font-weight: 700; font-size: 14px; box-shadow: 0 8px 24px rgba(31,26,29,.15);
+  }
+  @media (prefers-reduced-motion: reduce) { .ny-b { animation: none; } }
 </style>
 </head>
 <body>
@@ -248,10 +283,10 @@
     <h1>Brilliant Flood</h1>
     <p>Правила, роли, рест и чат — всё в одном месте. Здесь хранятся актуальные статусы ролей и условия участия.</p>
     <div class="quick">
-      <a class="chip" href="#rules">Правила</a>
-      <a class="chip" href="#roles">Роли</a>
-      <a class="chip" href="#chat">Чат</a>
-      <a class="chip" href="#links">Ссылки</a>
+      <a class="chip" data-glass="button" href="#rules">Правила</a>
+      <a class="chip" data-glass="button" href="#roles">Роли</a>
+      <a class="chip" data-glass="button" href="#chat">Чат</a>
+      <a class="chip" data-glass="button" href="#links">Ссылки</a>
     </div>
   </div>
 </header>
@@ -369,8 +404,8 @@
   <section id="links" class="block reveal">
     <div class="block__head"><h2>Ссылки</h2></div>
     <div class="links">
-      <a class="btn" href="https://t.me/+-gEW3L7xGLwzMjMy" target="_blank" rel="noopener">Канал по ранам</a>
-      <a class="btn btn--ghost" href="http://tiktok.com/@brilliant.flood" target="_blank" rel="noopener">TikTok</a>
+      <a class="btn" data-glass="button" href="https://t.me/+-gEW3L7xGLwzMjMy" target="_blank" rel="noopener">Канал по ранам</a>
+      <a class="btn btn--ghost" data-glass="button" href="http://tiktok.com/@brilliant.flood" target="_blank" rel="noopener">TikTok</a>
     </div>
   </section>
 
@@ -391,16 +426,23 @@
           <textarea id="text" rows="2" placeholder="Напишите помощнику…" maxlength="500"></textarea>
         </div>
         <button type="submit" class="chat__send" id="sendBtn" data-glass="button">Отправить</button>
+        <p class="legal-note">Отправляя сообщение, вы соглашаетесь с <a href="docs/privacy-policy.pdf" target="_blank" rel="noopener">Политикой конфиденциальности</a> и <a href="docs/chat-and-ai-rules.pdf" target="_blank" rel="noopener">Правилами чата</a>. Ответы ИИ могут содержать ошибки.</p>
       </form>
     </div>
   </section>
 
 </main>
 
-<footer>© Brilliant Flood</footer>
+<footer>
+  <nav class="legal" aria-label="Документы">
+    <a href="docs/privacy-policy.pdf" target="_blank" rel="noopener">Политика конфиденциальности</a>
+    <a href="docs/terms-of-use.pdf" target="_blank" rel="noopener">Пользовательское соглашение</a>
+    <a href="docs/chat-and-ai-rules.pdf" target="_blank" rel="noopener">Правила чата и ИИ-помощника</a>
+  </nav>
+  <div>© Brilliant Flood, 2026</div>
+</footer>
 
-<nav class="dock" id="dock" aria-label="Навигация">
-  <span class="dock__pill" id="pill"></span>
+<nav class="dock" id="dock" data-glass="tabs" aria-label="Навигация">
   <a href="#booking" data-target="booking">Бронь</a>
   <a href="#rules" data-target="rules">Правила</a>
   <a href="#chat" data-target="chat">Чат</a>
@@ -533,6 +575,7 @@ async function loadRoles() {
   } catch (e) {
     document.getElementById("rolesRoot").innerHTML = '<p class="muted">Не удалось загрузить роли. Обновите страницу.</p>';
     slotsRoot.innerHTML = '<p class="slots-empty">Не удалось загрузить роли</p>';
+    slotsKey = null;
   }
 }
 
@@ -576,17 +619,23 @@ const bookBtn = document.getElementById("bookBtn");
 const pickedEl = document.getElementById("picked");
 let selectedSlot = null;
 
+let slotsKey = null;
 function renderSlots() {
   const free = ROLES.flatMap(b => b.groups.flatMap(g => g.items))
                     .filter(([, st]) => st === "f")
                     .map(([name]) => name);
   document.getElementById("slotCount").textContent = free.length + " свободно";
+  const key = free.join("\u0001");
+  if (key === slotsKey) return;            // ничего не изменилось
+  slotsKey = key;
   if (!free.length) {
     slotsRoot.innerHTML = '<p class="slots-empty">Свободных ролей сейчас нет</p>';
     return;
   }
+  // стекло на каждой роли
+  const glass = ' data-glass="button"';
   slotsRoot.innerHTML = free.map(name =>
-    `<button type="button" class="slot" data-slot="${escapeHtml(name)}">${escapeHtml(name)}</button>`
+    `<button type="button" class="slot${name === selectedSlot ? " is-selected" : ""}"${glass} data-slot="${escapeHtml(name)}">${escapeHtml(name)}</button>`
   ).join("");
 }
 
@@ -757,13 +806,10 @@ textEl.addEventListener("input", () => {
 
 /* ---------- Нижняя панель ---------- */
 const dock = document.getElementById("dock");
-const pill = document.getElementById("pill");
 const dockLinks = [...dock.querySelectorAll("a")];
 
 function setActive(link) {
   if (!link) return;
-  pill.style.left = link.offsetLeft + "px";
-  pill.style.width = link.offsetWidth + "px";
   dockLinks.forEach(l => l.classList.toggle("is-active", l === link));
 }
 dockLinks.forEach(link => link.addEventListener("click", () => setActive(link)));
@@ -788,8 +834,292 @@ setInterval(load, 3000);
 requestAnimationFrame(() => setActive(dockLinks[0]));
 </script>
 
-<script src="https://cdn.jsdelivr.net/gh/millkivey/liquid-glass@1/dist/liquid-glass.min.js"></script>
-<script>LiquidGlass.config.sound = 0.6</script>
+<script>
+/* ---------- Новый год: управляется из админки (раздел «Настройки сайта») ----------
+   Настройки приходят с сервера (/settings), последние сохраняются в браузере.
+   По умолчанию: декор с 15 декабря до 10 января 00:00 каждый год (МСК),
+   салют с 1 января 00:00 до 3 января 20:00 каждому посетителю при заходе.
+   Проверка до даты: добавьте к адресу ?ny=1 (декор), ?ny=fw (декор + салют), ?ny=0 (выключить). */
+(function newYear() {
+  try {
+    const DEF = {
+      decor_mode: "auto", fw_mode: "auto",          // auto — по датам, on — всегда, off — выключен
+      decor_from: [12, 15], decor_to: [1, 10],      // [месяц 1–12, день]
+      fw_from: [1, 1, 0], fw_to: [1, 3, 20],        // [месяц, день, час] по МСК
+      every_year: true, last_year: 2027,            // every_year=false: после last_year всё выключено навсегда
+      show_ms: 9000, snow: true, garland: true, hat: true, sound: 0.6, fire_token: 0
+    };
+    let S = { ...DEF };
+    try { Object.assign(S, JSON.parse(localStorage.getItem("bf-settings") || "{}")); } catch (e) {}
+    window.BF_SETTINGS = S;
+    const md = a => [a[0] - 1, a[1], a[2] || 0];
+    const MSK = 3 * 3600e3;
+    const force = new URLSearchParams(location.search).get("ny");
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const small = Math.min(innerWidth, innerHeight) < 600;
+    const at = (yr, [mo, d, h = 0]) => Date.UTC(yr, mo, d, h) - MSK;
+    const pad = n => String(n).padStart(2, "0");
+
+    function season(now) {
+      const m = new Date(now + MSK);
+      const Y = m.getUTCMonth() === 0 ? m.getUTCFullYear() : m.getUTCFullYear() + 1;   // год января этого сезона
+      return { Y, ny: at(Y, [0, 1, 0]), decor: [at(Y - 1, md(S.decor_from)), at(Y, md(S.decor_to))], fw: [at(Y, md(S.fw_from)), at(Y, md(S.fw_to))] };
+    }
+    const allowed = Y => S.every_year || Y <= S.last_year;
+    const decorWanted = (now, s) => force === "0" ? false : (force === "1" || force === "fw") ? true : S.decor_mode === "off" ? false : S.decor_mode === "on" ? true : allowed(s.Y) && now >= s.decor[0] && now < s.decor[1];
+    const fwWanted = (now, s) => force === "0" ? false : force === "fw" ? true : S.fw_mode === "off" ? false : S.fw_mode === "on" ? true : allowed(s.Y) && now >= s.fw[0] && now < s.fw[1];
+
+    let decorOn = false, pending = false, showing = false, shownKey = null, decorSig = "";
+    const parts = {};
+
+    /* ----- гирлянда ----- */
+    function buildGarland() {
+      const w = document.documentElement.clientWidth;
+      const n = Math.max(3, Math.round(w / 150)), seg = w / n, sag = Math.min(40, seg * .28), top = 4;
+      const cols = ["#ff4d6d", "#ffd166", "#06d6a0", "#4cc9f0", "#ff8fd1"];
+      let path = "", bulbs = "", k = 0;
+      for (let i = 0; i < n; i++) {
+        const x0 = i * seg, x1 = x0 + seg, cx = (x0 + x1) / 2, cy = top + sag * 2;
+        path += `M${x0.toFixed(1)} ${top}Q${cx.toFixed(1)} ${cy} ${x1.toFixed(1)} ${top}`;
+        const per = Math.max(4, Math.round(seg / 26));
+        for (let j = 1; j <= per; j++, k++) {
+          const t = j / (per + 1), u = 1 - t;
+          const x = u * u * x0 + 2 * u * t * cx + t * t * x1, y = u * u * top + 2 * u * t * cy + t * t * top;
+          const c = cols[k % cols.length];
+          bulbs += `<g class="ny-b" style="animation-delay:${((k % 5) * .38).toFixed(2)}s" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">` +
+            `<rect x="-2.5" y="-1" width="5" height="6" rx="1" fill="#3b3b4a"/>` +
+            `<ellipse cx="0" cy="12" rx="9" ry="11" fill="${c}" opacity=".25"/>` +
+            `<ellipse cx="0" cy="11" rx="5" ry="7" fill="${c}"/>` +
+            `<ellipse cx="-1.6" cy="8.5" rx="1.4" ry="2.2" fill="#fff" opacity=".65"/></g>`;
+        }
+      }
+      // новогодние шары на ниточках: по одному на каждый второй пролёт
+      const balls = [["#d62839", "#ffb3bd"], ["#2a9d8f", "#b8f2e6"], ["#ffd166", "#fff3c4"], ["#4361ee", "#c3cdff"]];
+      for (let i = 1; i < n; i += 2) {
+        const x = i * seg + seg / 2, y = top + sag * 1 + 0.5, len = 16 + (i % 3) * 7, [c1, c2] = balls[(i >> 1) % balls.length];
+        bulbs += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><line x1="0" y1="0" x2="0" y2="${len}" stroke="#c9a227" stroke-width="1.2"/>` +
+          `<rect x="-3" y="${len}" width="6" height="4" rx="1" fill="#c9a227"/>` +
+          `<circle cx="0" cy="${len + 14}" r="10" fill="${c1}"/>` +
+          `<path d="M-8 ${len + 12}Q0 ${len + 17} 8 ${len + 12}" fill="none" stroke="${c2}" stroke-width="1.6" opacity=".8"/>` +
+          `<ellipse cx="-3.4" cy="${len + 9.5}" rx="2.2" ry="3.4" fill="#fff" opacity=".6"/></g>`;
+      }
+      const h = Math.ceil(top + sag + 28 + 60);
+      parts.garland.innerHTML = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path class="ny-needles" d="${path}"/><path class="ny-wire" d="${path}"/>${bulbs}</svg>`;
+      parts.gw = w;
+    }
+
+    /* ----- снег + искры за курсором ----- */
+    function startSnow() {
+      const c = document.createElement("canvas");
+      c.className = "ny-snow"; c.setAttribute("aria-hidden", "true");
+      document.body.appendChild(c);
+      const ctx = c.getContext("2d");
+      let W, H, dpr, raf = 0, last = performance.now(), lastSpark = 0;
+      const flakes = [], sparks = [];
+      const N = small ? 45 : 90;
+      function size() {
+        dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+        c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      const flake = fresh => ({ x: Math.random() * W, y: fresh ? -10 : Math.random() * H, r: Math.random() * 2.2 + .9, v: Math.random() * 30 + 24, ph: Math.random() * 6.28, sw: Math.random() * 18 + 8, o: Math.random() * .4 + .55 });
+      size(); for (let i = 0; i < N; i++) flakes.push(flake(false));
+      function star(x, y, r, a, col) {
+        ctx.globalAlpha = a; ctx.fillStyle = col; ctx.beginPath();
+        ctx.moveTo(x, y - r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.quadraticCurveTo(x, y, x, y + r);
+        ctx.quadraticCurveTo(x, y, x - r, y); ctx.quadraticCurveTo(x, y, x, y - r); ctx.fill();
+      }
+      function frame(now) {
+        raf = requestAnimationFrame(frame);
+        const dt = Math.min(.05, (now - last) / 1000); last = now;
+        ctx.clearRect(0, 0, W, H);
+        for (const f of flakes) {
+          f.y += f.v * dt; f.ph += dt * .9;
+          const x = f.x + Math.sin(f.ph) * f.sw;
+          if (f.y > H + 10) Object.assign(f, flake(true));
+          ctx.globalAlpha = f.o * .55; ctx.fillStyle = "#9bb3e6"; ctx.beginPath(); ctx.arc(x, f.y, f.r + .9, 0, 6.283); ctx.fill();
+          ctx.globalAlpha = f.o; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x, f.y, f.r, 0, 6.283); ctx.fill();
+        }
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const p = sparks[i];
+          p.t -= dt; if (p.t <= 0) { sparks.splice(i, 1); continue; }
+          p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.puff ? 60 : 30) * dt;
+          const a = Math.min(1, p.t / p.life * 1.4);
+          if (p.puff) { ctx.globalAlpha = a; ctx.fillStyle = "#fff"; ctx.strokeStyle = "#9bb3e6"; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill(); ctx.stroke(); }
+          else star(p.x, p.y, p.r * (.6 + .4 * a), a, p.col);
+        }
+        ctx.globalAlpha = 1;
+      }
+      const onMove = e => {
+        if (e.pointerType !== "mouse" || performance.now() - lastSpark < 28 || sparks.length > 60) return;
+        lastSpark = performance.now();
+        sparks.push({ x: e.clientX, y: e.clientY, vx: (Math.random() - .5) * 40, vy: Math.random() * 20 - 10, r: Math.random() * 5 + 4, t: .7, life: .7, col: ["#ffd166", "#ff8fd1", "#fff", "#7fd6ff"][Math.random() * 4 | 0] });
+      };
+      const onDown = e => {
+        for (let i = 0; i < 12; i++) { const a = Math.random() * 6.283, v = Math.random() * 90 + 30; sparks.push({ puff: 1, x: e.clientX, y: e.clientY, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, r: Math.random() * 2 + 1.2, t: .9, life: .9 }); }
+      };
+      addEventListener("pointermove", onMove, { passive: true });
+      addEventListener("pointerdown", onDown, { passive: true });
+      addEventListener("resize", size);
+      raf = requestAnimationFrame(frame);
+      return () => { cancelAnimationFrame(raf); removeEventListener("pointermove", onMove); removeEventListener("pointerdown", onDown); removeEventListener("resize", size); c.remove(); };
+    }
+
+    /* ----- включить / выключить декор ----- */
+    const HAT = '<svg class="ny-hat" viewBox="0 0 120 100" aria-hidden="true"><path d="M14 72C14 34 44 8 82 14c14 2 22 12 26 26l10 32z" fill="#d62839"/><path d="M14 72C14 50 26 30 44 20c-6 14-8 30-6 52z" fill="#a81d2c" opacity=".55"/><circle cx="108" cy="38" r="11" fill="#fff"/><rect x="4" y="64" width="116" height="26" rx="13" fill="#fff"/></svg>';
+    function addDecor() {
+      decorOn = true;
+      decorSig = [S.snow, S.garland, S.hat].join();
+      document.documentElement.classList.add("ny");
+      if (S.garland) {
+        document.documentElement.classList.add("ny-g");
+        parts.garland = document.createElement("div");
+        parts.garland.className = "ny-garland"; parts.garland.setAttribute("aria-hidden", "true");
+        document.body.prepend(parts.garland);
+        buildGarland();
+        parts.onResize = () => { clearTimeout(parts.rt); parts.rt = setTimeout(() => { if (parts.garland && document.documentElement.clientWidth !== parts.gw) buildGarland(); }, 150); };
+        addEventListener("resize", parts.onResize);
+      }
+      const media = document.querySelector(".hero__media");
+      if (media && S.hat) { media.classList.add("ny-hatwrap"); media.insertAdjacentHTML("beforeend", HAT); }
+      if (!reduce && S.snow) parts.stopSnow = startSnow();
+    }
+    function removeDecor() {
+      decorOn = false;
+      document.documentElement.classList.remove("ny", "ny-g");
+      parts.onResize && removeEventListener("resize", parts.onResize);
+      parts.stopSnow && parts.stopSnow();
+      document.querySelectorAll(".ny-garland,.ny-hat").forEach(e => e.remove());
+      const media = document.querySelector(".hero__media"); media && media.classList.remove("ny-hatwrap");
+      for (const k in parts) delete parts[k];
+    }
+
+    /* ----- салют ----- */
+    const PALETTE = [["#ff4d8d", "#ffd1e8"], ["#ffd166", "#fff1c1"], ["#4cc9f0", "#d6f4ff"], ["#06d6a0", "#d4ffef"], ["#ffffff", "#cfd8ff"], ["#ff8a4c", "#ffe0c8"]];
+    const rgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+
+    function runShow(Y) {
+      if (showing) return; showing = true;
+      const cv = document.createElement("canvas"); cv.className = "ny-fw"; cv.setAttribute("aria-hidden", "true");
+      const shade = document.createElement("div"); shade.className = "ny-shade";
+      const hello = document.createElement("div"); hello.className = "ny-hello"; hello.innerHTML = `<b>С Новым годом!</b><i>${Y}</i>`;
+      document.body.append(shade, cv, hello);
+      requestAnimationFrame(() => { shade.classList.add("on"); hello.classList.add("on"); });
+      const ctx = cv.getContext("2d");
+      const dpr = Math.min(small ? 1.5 : 2, devicePixelRatio || 1), W = innerWidth, H = innerHeight, k = H / 800;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const rockets = [], bits = [];
+      const COUNT = small ? 48 : 85;
+
+      function burst(x, y) {
+        const [c1, c2] = PALETTE[Math.random() * PALETTE.length | 0], a = rgb(c1), b = rgb(c2);
+        const kind = Math.random(), n = COUNT * (kind < .2 ? .7 : 1) | 0, base = (150 + Math.random() * 120) * Math.max(.6, k);
+        for (let i = 0; i < n; i++) {
+          const ang = kind < .35 ? i / n * 6.283 : Math.random() * 6.283;           // кольцо или шар
+          const sp = kind < .35 ? base : base * (.25 + Math.random() * .85);
+          const willow = kind > .8;
+          bits.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, life: 1, dec: willow ? .45 : .6 + Math.random() * .5, g: (willow ? 130 : 80) * k, col: willow ? [255, 209, 102] : (Math.random() < .3 ? b : a), r: willow ? 1.6 : 1.7 + Math.random() * .9 });
+        }
+      }
+      function launch(x) {
+        x = x ?? W * (.1 + Math.random() * .8);
+        rockets.push({ x0: x, x, y: H + 10, ty: H * (.14 + Math.random() * .34), t: 0, T: .8 + Math.random() * .5, dx: (Math.random() - .5) * 60 });
+      }
+      const onTap = e => { if (e.clientY > 0) burst(e.clientX, e.clientY); };
+      addEventListener("pointerdown", onTap, { passive: true });
+
+      const t0 = performance.now(); let last = t0, next = t0 + 250;
+      function end() {
+        removeEventListener("pointerdown", onTap);
+        shade.classList.remove("on"); hello.classList.remove("on"); cv.style.transition = "opacity .8s"; cv.style.opacity = 0;
+        setTimeout(() => { shade.remove(); hello.remove(); cv.remove(); showing = false; }, 900);
+      }
+      function frame(now) {
+        const dt = Math.min(.05, (now - last) / 1000); last = now;
+        ctx.globalCompositeOperation = "destination-out"; ctx.fillStyle = "rgba(0,0,0,.2)"; ctx.fillRect(0, 0, W, H);
+        ctx.globalCompositeOperation = "lighter";
+        if (now - t0 < S.show_ms - 2500 && now >= next) { launch(); if (Math.random() < .3) launch(); next = now + 160 + Math.random() * 300; }
+        for (let i = rockets.length - 1; i >= 0; i--) {
+          const r = rockets[i]; r.t += dt / r.T; const e = 1 - (1 - Math.min(1, r.t)) ** 2;
+          r.x = r.x0 + r.dx * e; r.y = H + 10 + (r.ty - H - 10) * e;
+          ctx.fillStyle = "rgba(255,230,170,.95)"; ctx.beginPath(); ctx.arc(r.x, r.y, 2, 0, 6.283); ctx.fill();
+          if (r.t >= 1) { burst(r.x, r.y); rockets.splice(i, 1); }
+        }
+        const fr = Math.pow(.2, dt);
+        for (let i = bits.length - 1; i >= 0; i--) {
+          const p = bits[i]; p.life -= p.dec * dt;
+          if (p.life <= 0) { bits.splice(i, 1); continue; }
+          p.vx *= fr; p.vy = p.vy * fr + p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+          ctx.fillStyle = `rgba(${p.col[0]},${p.col[1]},${p.col[2]},${Math.min(1, p.life * 1.3).toFixed(2)})`;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
+        }
+        if (now - t0 > S.show_ms && !rockets.length && !bits.length) return end();
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function toast(text) {
+      const t = document.createElement("div"); t.className = "ny-toast"; t.textContent = text; document.body.appendChild(t);
+      setTimeout(() => t.remove(), 6000);
+    }
+    const seen = k => { try { return sessionStorage.getItem(k) === "1"; } catch (e) { return false; } };
+    const mark = k => { try { sessionStorage.setItem(k, "1"); } catch (e) {} };
+    function play(Y) {
+      if (reduce) { toast(`🎆 С Новым ${Y} годом!`); return; }
+      pending = true; setTimeout(() => { pending = false; runShow(Y); }, 600);
+    }
+    function arm(key, Y) {
+      shownKey = key;
+      if (force !== "fw" && seen(key)) return;          // в этом заходе уже показывали
+      mark(key); play(Y);
+    }
+
+    function tick() {
+      const now = Date.now(), s = season(now), want = decorWanted(now, s);
+      if (want && !decorOn) addDecor();
+      if (!want && decorOn) removeDecor();
+      if (decorOn && decorSig !== [S.snow, S.garland, S.hat].join()) { removeDecor(); addDecor(); }
+      if (pending || showing) return;
+      // «Салют сейчас» из админки: виден всем, кто зашёл в ближайшие 15 минут
+      const fire = "ny-fire-" + S.fire_token;
+      if (S.fire_token && now - S.fire_token < 15 * 60e3 && !seen(fire)) { mark(fire); play(s.Y); return; }
+      const key = "ny-fw-" + s.Y;
+      if (want && shownKey !== key && fwWanted(now, s)) arm(key, s.Y);
+    }
+
+    // настройки с сервера: сразу и затем раз в минуту
+    async function pull() {
+      try {
+        const r = await fetch(API + "/settings", { cache: "no-store" });
+        if (!r.ok) return;
+        S = { ...DEF, ...(await r.json()) };
+        window.BF_SETTINGS = S;
+        try { localStorage.setItem("bf-settings", JSON.stringify(S)); } catch (e) {}
+        if (window.LiquidGlass && typeof S.sound === "number") LiquidGlass.config.sound = S.sound;
+        tick();
+      } catch (e) {}
+    }
+    tick();
+    setInterval(tick, 1000);
+    pull();
+    setInterval(pull, 60000);
+  } catch (e) { console.warn("newyear:", e); }
+})();
+</script>
+
+<script src="vendor/liquid-glass.min.js"></script>
+<script>
+(function () {
+  function ready() { if (window.LiquidGlass) { var v = (window.BF_SETTINGS || {}).sound; LiquidGlass.config.sound = typeof v === "number" ? v : 0.6; } }
+  if (window.LiquidGlass) return ready();
+  // локальный файл не загрузился — пробуем CDN
+  var s = document.createElement("script");
+  s.src = "https://cdn.jsdelivr.net/gh/millkivey/liquid-glass@1/dist/liquid-glass.min.js";
+  s.onload = ready;
+  document.body.appendChild(s);
+})();
+</script>
 
 </body>
 </html>
